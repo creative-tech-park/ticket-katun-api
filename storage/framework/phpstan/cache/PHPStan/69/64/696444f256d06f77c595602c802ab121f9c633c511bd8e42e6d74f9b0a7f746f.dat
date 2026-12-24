@@ -1,0 +1,92 @@
+O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:38:"v3-6.75.0.6-dev-master@0b7315a-8.3.37-";s:4:"data";a:17:{s:4:"name";s:12:"imagettftext";s:10:"parameters";a:9:{s:5:"image";a:14:{s:4:"name";s:5:"image";s:7:"default";N;s:4:"type";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:7:"GdImage";s:12:"isIdentifier";b:0;}}s:10:"isVariadic";b:0;s:5:"byRef";b:0;s:10:"isPromoted";b:0;s:10:"docComment";N;s:10:"attributes";a:0:{}s:9:"startLine";i:97;s:7:"endLine";i:97;s:11:"startColumn";i:9;s:9:"endColumn";i:23;s:14:"parameterIndex";i:0;s:10:"isOptional";b:0;}s:4:"size";a:14:{s:4:"name";s:4:"size";s:7:"default";N;s:4:"type";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:5:"float";s:12:"isIdentifier";b:1;}}s:10:"isVariadic";b:0;s:5:"byRef";b:0;s:10:"isPromoted";b:0;s:10:"docComment";N;s:10:"attributes";a:0:{}s:9:"startLine";i:98;s:7:"endLine";i:98;s:11:"startColumn";i:9;s:9:"endColumn";i:19;s:14:"parameterIndex";i:1;s:10:"isOptional";b:0;}s:5:"angle";a:14:{s:4:"name";s:5:"angle";s:7:"default";N;s:4:"type";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:5:"float";s:12:"isIdentifier";b:1;}}s:10:"isVariadic";b:0;s:5:"byRef";b:0;s:10:"isPromoted";b:0;s:10:"docComment";N;s:10:"attributes";a:0:{}s:9:"startLine";i:99;s:7:"endLine";i:99;s:11:"startColumn";i:9;s:9:"endColumn";i:20;s:14:"parameterIndex";i:2;s:10:"isOptional";b:0;}s:1:"x";a:14:{s:4:"name";s:1:"x";s:7:"default";N;s:4:"type";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:3:"int";s:12:"isIdentifier";b:1;}}s:10:"isVariadic";b:0;s:5:"byRef";b:0;s:10:"isPromoted";b:0;s:10:"docComment";N;s:10:"attributes";a:0:{}s:9:"startLine";i:100;s:7:"endLine";i:100;s:11:"startColumn";i:9;s:9:"endColumn";i:14;s:14:"parameterIndex";i:3;s:10:"isOptional";b:0;}s:1:"y";a:14:{s:4:"name";s:1:"y";s:7:"default";N;s:4:"type";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:3:"int";s:12:"isIdentifier";b:1;}}s:10:"isVariadic";b:0;s:5:"byRef";b:0;s:10:"isPromoted";b:0;s:10:"docComment";N;s:10:"attributes";a:0:{}s:9:"startLine";i:101;s:7:"endLine";i:101;s:11:"startColumn";i:9;s:9:"endColumn";i:14;s:14:"parameterIndex";i:4;s:10:"isOptional";b:0;}s:5:"color";a:14:{s:4:"name";s:5:"color";s:7:"default";N;s:4:"type";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:3:"int";s:12:"isIdentifier";b:1;}}s:10:"isVariadic";b:0;s:5:"byRef";b:0;s:10:"isPromoted";b:0;s:10:"docComment";N;s:10:"attributes";a:0:{}s:9:"startLine";i:102;s:7:"endLine";i:102;s:11:"startColumn";i:9;s:9:"endColumn";i:18;s:14:"parameterIndex";i:5;s:10:"isOptional";b:0;}s:13:"font_filename";a:14:{s:4:"name";s:13:"font_filename";s:7:"default";N;s:4:"type";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:6:"string";s:12:"isIdentifier";b:1;}}s:10:"isVariadic";b:0;s:5:"byRef";b:0;s:10:"isPromoted";b:0;s:10:"docComment";N;s:10:"attributes";a:0:{}s:9:"startLine";i:103;s:7:"endLine";i:103;s:11:"startColumn";i:9;s:9:"endColumn";i:29;s:14:"parameterIndex";i:6;s:10:"isOptional";b:0;}s:4:"text";a:14:{s:4:"name";s:4:"text";s:7:"default";N;s:4:"type";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:6:"string";s:12:"isIdentifier";b:1;}}s:10:"isVariadic";b:0;s:5:"byRef";b:0;s:10:"isPromoted";b:0;s:10:"docComment";N;s:10:"attributes";a:0:{}s:9:"startLine";i:104;s:7:"endLine";i:104;s:11:"startColumn";i:9;s:9:"endColumn";i:20;s:14:"parameterIndex";i:7;s:10:"isOptional";b:0;}s:7:"options";a:14:{s:4:"name";s:7:"options";s:7:"default";a:2:{s:4:"code";s:2:"[]";s:10:"attributes";a:6:{s:9:"startLine";i:106;s:7:"endLine";i:106;s:13:"startTokenPos";i:69;s:12:"startFilePos";i:4317;s:11:"endTokenPos";i:70;s:10:"endFilePos";i:4318;}}s:4:"type";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:5:"array";s:12:"isIdentifier";b:1;}}s:10:"isVariadic";b:0;s:5:"byRef";b:0;s:10:"isPromoted";b:0;s:10:"docComment";N;s:10:"attributes";a:1:{i:0;a:3:{s:4:"name";s:57:"JetBrains\PhpStorm\Internal\PhpStormStubsElementAvailable";s:10:"isRepeated";b:0;s:9:"arguments";a:1:{s:4:"from";a:2:{s:4:"code";s:5:"'8.0'";s:10:"attributes";a:6:{s:9:"startLine";i:105;s:7:"endLine";i:105;s:13:"startTokenPos";i:59;s:12:"startFilePos";i:4284;s:11:"endTokenPos";i:59;s:10:"endFilePos";i:4288;}}}}}s:9:"startLine";i:105;s:7:"endLine";i:106;s:11:"startColumn";i:9;s:9:"endColumn";i:27;s:14:"parameterIndex";i:8;s:10:"isOptional";b:1;}}s:16:"returnsReference";b:0;s:10:"returnType";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionUnionType";s:4:"data";a:1:{s:5:"types";a:2:{i:0;a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:5:"array";s:12:"isIdentifier";b:1;}}i:1;a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:5:"false";s:12:"isIdentifier";b:1;}}}}}s:10:"attributes";a:0:{}s:10:"docComment";s:3621:"/**
+ * Write text to the image using TrueType fonts
+ * @link https://php.net/manual/en/function.imagettftext.php
+ * @param resource|GdImage $image A GdImage object, returned by one of the image creation functions,
+ * such as imagecreatetruecolor.
+ * @param float $size <p>
+ * The font size. Depending on your version of GD, this should be
+ * specified as the pixel size (GD1) or point size (GD2).
+ * </p>
+ * @param float $angle <p>
+ * The angle in degrees, with 0 degrees being left-to-right reading text.
+ * Higher values represent a counter-clockwise rotation. For example, a
+ * value of 90 would result in bottom-to-top reading text.
+ * </p>
+ * @param int $x <p>
+ * The coordinates given by x and
+ * y will define the basepoint of the first
+ * character (roughly the lower-left corner of the character). This
+ * is different from the imagestring, where
+ * x and y define the
+ * upper-left corner of the first character. For example, "top left"
+ * is 0, 0.
+ * </p>
+ * @param int $y <p>
+ * The y-ordinate. This sets the position of the fonts baseline, not the
+ * very bottom of the character.
+ * </p>
+ * @param int $color <p>
+ * The color index. Using the negative of a color index has the effect of
+ * turning off antialiasing. See imagecolorallocate.
+ * </p>
+ * @param string $font_filename <p>
+ * The path to the TrueType font you wish to use.
+ * </p>
+ * <p>
+ * Depending on which version of the GD library PHP is using, when
+ * font_filename does not begin with a leading
+ * / then .ttf will be appended
+ * to the filename and the library will attempt to search for that
+ * filename along a library-defined font path.
+ * </p>
+ * <p>
+ * When using versions of the GD library lower than 2.0.18, a space character,
+ * rather than a semicolon, was used as the 'path separator' for different font files.
+ * Unintentional use of this feature will result in the warning message:
+ * Warning: Could not find/open font. For these affected versions, the
+ * only solution is moving the font to a path which does not contain spaces.
+ * </p>
+ * <p>
+ * In many cases where a font resides in the same directory as the script using it
+ * the following trick will alleviate any include problems.
+ * </p>
+ * <pre>
+ * <?php
+ * // Set the enviroment variable for GD
+ * putenv('GDFONTPATH=' . realpath('.'));
+ *
+ * // Name the font to be used (note the lack of the .ttf extension)
+ * $font = 'SomeFont';
+ * ?>
+ * </pre>
+ * <p>
+ * <strong>Note:</strong>
+ * <code>open_basedir</code> does <em>not</em> apply to font_filename.
+ * </p>
+ * @param string $text <p>
+ * The text string in UTF-8 encoding.
+ * </p>
+ * <p>
+ * May include decimal numeric character references (of the form:
+ * &amp;#8364;) to access characters in a font beyond position 127.
+ * The hexadecimal format (like &amp;#xA9;) is supported.
+ * Strings in UTF-8 encoding can be passed directly.
+ * </p>
+ * <p>
+ * Named entities, such as &amp;copy;, are not supported. Consider using
+ * html_entity_decode
+ * to decode these named entities into UTF-8 strings (html_entity_decode()
+ * supports this as of PHP 5.0.0).
+ * </p>
+ * <p>
+ * If a character is used in the string which is not supported by the
+ * font, a hollow rectangle will replace the character.
+ * </p>
+ * @param array $options [optional]
+ * @return array|false an array with 8 elements representing four points making the
+ * bounding box of the text. The order of the points is lower left, lower
+ * right, upper right, upper left. The points are relative to the text
+ * regardless of the angle, so "upper left" means in the top left-hand
+ * corner when you see the text horizontally.
+ * Returns false on error.
+ */";s:9:"startLine";i:96;s:7:"endLine";i:109;s:11:"startColumn";i:5;s:9:"endColumn";i:5;s:10:"couldThrow";b:0;s:9:"isClosure";b:0;s:11:"isGenerator";b:0;s:10:"isVariadic";b:0;s:8:"isStatic";b:0;s:9:"namespace";N;s:13:"locatedSource";a:2:{s:5:"class";s:68:"PHPStan\BetterReflection\SourceLocator\Located\InternalLocatedSource";s:4:"data";a:4:{s:4:"name";s:12:"imagettftext";s:8:"filename";s:25:"phpstorm-stubs:gd/gd.stub";s:13:"extensionName";s:2:"gd";s:9:"aliasName";N;}}}}

@@ -1,0 +1,169 @@
+O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:83:"v2-d2a735607ec9033cc7b4609e70cafae25b8dc8f3cf56339b6a12e74322d633be-8.3.37-6.75.0.6";s:4:"data";a:22:{s:13:"locatedSource";a:2:{s:5:"class";s:60:"PHPStan\BetterReflection\SourceLocator\Located\LocatedSource";s:4:"data";a:2:{s:4:"name";s:33:"chillerlan\QRCode\Common\EccLevel";s:8:"filename";s:94:"D:/Antigravity/ticketkata/api/vendor/composer/../chillerlan/php-qrcode/src/Common/EccLevel.php";}}s:9:"namespace";s:24:"chillerlan\QRCode\Common";s:4:"name";s:33:"chillerlan\QRCode\Common\EccLevel";s:9:"shortName";s:8:"EccLevel";s:11:"isInterface";b:0;s:7:"isTrait";b:0;s:6:"isEnum";b:0;s:12:"isBackedEnum";b:0;s:9:"modifiers";i:32;s:10:"docComment";s:100:"/**
+ * This class encapsulates the four error correction levels defined by the QR code standard.
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:20;s:7:"endLine";i:223;s:11:"startColumn";i:1;s:9:"endColumn";i:1;s:15:"parentClassName";N;s:20:"implementsClassNames";a:0:{}s:15:"traitClassNames";a:0:{}s:18:"immediateConstants";a:6:{s:1:"L";a:12:{s:18:"declaringClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:21:"implementingClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:4:"name";s:1:"L";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:3:"0b1";s:10:"attributes";a:6:{s:9:"startLine";i:25;s:7:"endLine";i:25;s:13:"startTokenPos";i:49;s:12:"startFilePos";i:488;s:11:"endTokenPos";i:49;s:10:"endFilePos";i:491;}}s:10:"docComment";s:15:"/** @var int */";s:10:"attributes";a:0:{}s:9:"startLine";i:25;s:7:"endLine";i:25;s:11:"startColumn";i:2;s:9:"endColumn";i:23;}s:1:"M";a:12:{s:18:"declaringClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:21:"implementingClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:4:"name";s:1:"M";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:3:"0b0";s:10:"attributes";a:6:{s:9:"startLine";i:27;s:7:"endLine";i:27;s:13:"startTokenPos";i:64;s:12:"startFilePos";i:536;s:11:"endTokenPos";i:64;s:10:"endFilePos";i:539;}}s:10:"docComment";s:15:"/** @var int */";s:10:"attributes";a:0:{}s:9:"startLine";i:27;s:7:"endLine";i:27;s:11:"startColumn";i:2;s:9:"endColumn";i:23;}s:1:"Q";a:12:{s:18:"declaringClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:21:"implementingClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:4:"name";s:1:"Q";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:4:"0b11";s:10:"attributes";a:6:{s:9:"startLine";i:29;s:7:"endLine";i:29;s:13:"startTokenPos";i:79;s:12:"startFilePos";i:585;s:11:"endTokenPos";i:79;s:10:"endFilePos";i:588;}}s:10:"docComment";s:15:"/** @var int */";s:10:"attributes";a:0:{}s:9:"startLine";i:29;s:7:"endLine";i:29;s:11:"startColumn";i:2;s:9:"endColumn";i:23;}s:1:"H";a:12:{s:18:"declaringClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:21:"implementingClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:4:"name";s:1:"H";s:9:"modifiers";i:1;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:4:"0b10";s:10:"attributes";a:6:{s:9:"startLine";i:31;s:7:"endLine";i:31;s:13:"startTokenPos";i:94;s:12:"startFilePos";i:634;s:11:"endTokenPos";i:94;s:10:"endFilePos";i:637;}}s:10:"docComment";s:15:"/** @var int */";s:10:"attributes";a:0:{}s:9:"startLine";i:31;s:7:"endLine";i:31;s:11:"startColumn";i:2;s:9:"endColumn";i:23;}s:8:"MAX_BITS";a:12:{s:18:"declaringClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:21:"implementingClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:4:"name";s:8:"MAX_BITS";s:9:"modifiers";i:4;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:1997:"[
+    //	[    L,     M,     Q,     H]  // v  => modules
+    [0, 0, 0, 0],
+    // 0  =>  will be ignored, index starts at 1
+    [152, 128, 104, 72],
+    // 1  =>  21
+    [272, 224, 176, 128],
+    // 2  =>  25
+    [440, 352, 272, 208],
+    // 3  =>  29
+    [640, 512, 384, 288],
+    // 4  =>  33
+    [864, 688, 496, 368],
+    // 5  =>  37
+    [1088, 864, 608, 480],
+    // 6  =>  41
+    [1248, 992, 704, 528],
+    // 7  =>  45
+    [1552, 1232, 880, 688],
+    // 8  =>  49
+    [1856, 1456, 1056, 800],
+    // 9  =>  53
+    [2192, 1728, 1232, 976],
+    // 10 =>  57
+    [2592, 2032, 1440, 1120],
+    // 11 =>  61
+    [2960, 2320, 1648, 1264],
+    // 12 =>  65
+    [3424, 2672, 1952, 1440],
+    // 13 =>  69 NICE!
+    [3688, 2920, 2088, 1576],
+    // 14 =>  73
+    [4184, 3320, 2360, 1784],
+    // 15 =>  77
+    [4712, 3624, 2600, 2024],
+    // 16 =>  81
+    [5176, 4056, 2936, 2264],
+    // 17 =>  85
+    [5768, 4504, 3176, 2504],
+    // 18 =>  89
+    [6360, 5016, 3560, 2728],
+    // 19 =>  93
+    [6888, 5352, 3880, 3080],
+    // 20 =>  97
+    [7456, 5712, 4096, 3248],
+    // 21 => 101
+    [8048, 6256, 4544, 3536],
+    // 22 => 105
+    [8752, 6880, 4912, 3712],
+    // 23 => 109
+    [9392, 7312, 5312, 4112],
+    // 24 => 113
+    [10208, 8000, 5744, 4304],
+    // 25 => 117
+    [10960, 8496, 6032, 4768],
+    // 26 => 121
+    [11744, 9024, 6464, 5024],
+    // 27 => 125
+    [12248, 9544, 6968, 5288],
+    // 28 => 129
+    [13048, 10136, 7288, 5608],
+    // 29 => 133
+    [13880, 10984, 7880, 5960],
+    // 30 => 137
+    [14744, 11640, 8264, 6344],
+    // 31 => 141
+    [15640, 12328, 8920, 6760],
+    // 32 => 145
+    [16568, 13048, 9368, 7208],
+    // 33 => 149
+    [17528, 13800, 9848, 7688],
+    // 34 => 153
+    [18448, 14496, 10288, 7888],
+    // 35 => 157
+    [19472, 15312, 10832, 8432],
+    // 36 => 161
+    [20528, 15936, 11408, 8768],
+    // 37 => 165
+    [21616, 16816, 12016, 9136],
+    // 38 => 169
+    [22496, 17728, 12656, 9776],
+    // 39 => 173
+    [23648, 18672, 13328, 10208],
+]";s:10:"attributes";a:6:{s:9:"startLine";i:38;s:7:"endLine";i:81;s:13:"startTokenPos";i:109;s:12:"startFilePos";i:816;s:11:"endTokenPos";i:794;s:10:"endFilePos";i:2753;}}s:10:"docComment";s:135:"/**
+ * ISO/IEC 18004:2000 Tables 7-11 - Number of symbol characters and input data capacity for versions 1 to 40
+ *
+ * @var int[][]
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:38;s:7:"endLine";i:81;s:11:"startColumn";i:2;s:9:"endColumn";i:3;}s:14:"FORMAT_PATTERN";a:12:{s:18:"declaringClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:21:"implementingClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:4:"name";s:14:"FORMAT_PATTERN";s:9:"modifiers";i:4;s:4:"type";N;s:5:"value";a:2:{s:4:"code";s:761:"[[
+    // L
+    0b111011111000100,
+    0b111001011110011,
+    0b111110110101010,
+    0b111100010011101,
+    0b110011000101111,
+    0b110001100011000,
+    0b110110001000001,
+    0b110100101110110,
+], [
+    // M
+    0b101010000010010,
+    0b101000100100101,
+    0b101111001111100,
+    0b101101101001011,
+    0b100010111111001,
+    0b100000011001110,
+    0b100111110010111,
+    0b100101010100000,
+], [
+    // Q
+    0b11010101011111,
+    0b11000001101000,
+    0b11111100110001,
+    0b11101000000110,
+    0b10010010110100,
+    0b10000110000011,
+    0b10111011011010,
+    0b10101111101101,
+], [
+    // H
+    0b1011010001001,
+    0b1001110111110,
+    0b1110011100111,
+    0b1100111010000,
+    0b11101100010,
+    0b1001010101,
+    0b110100001100,
+    0b100000111011,
+]]";s:10:"attributes";a:6:{s:9:"startLine";i:90;s:7:"endLine";i:131;s:13:"startTokenPos";i:807;s:12:"startFilePos";i:2910;s:11:"endTokenPos";i:933;s:10:"endFilePos";i:3705;}}s:10:"docComment";s:113:"/**
+ * ISO/IEC 18004:2000 Section 8.9 - Format Information
+ *
+ * ECC level -> mask pattern
+ *
+ * @var int[][]
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:90;s:7:"endLine";i:131;s:11:"startColumn";i:2;s:9:"endColumn";i:3;}}s:19:"immediateProperties";a:1:{s:5:"level";a:16:{s:18:"declaringClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:21:"implementingClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:4:"name";s:5:"level";s:9:"modifiers";i:4;s:4:"type";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:3:"int";s:12:"isIdentifier";b:1;}}s:7:"default";N;s:10:"docComment";s:85:"/**
+ * The current ECC level value
+ *
+ * L: 0b01
+ * M: 0b00
+ * Q: 0b11
+ * H: 0b10
+ */";s:10:"attributes";a:0:{}s:9:"startLine";i:141;s:7:"endLine";i:141;s:11:"startColumn";i:2;s:9:"endColumn";i:20;s:10:"isPromoted";b:0;s:21:"declaredAtCompileTime";b:1;s:16:"immediateVirtual";b:0;s:14:"immediateHooks";a:0:{}}}s:16:"immediateMethods";a:7:{s:11:"__construct";a:20:{s:4:"name";s:11:"__construct";s:10:"parameters";a:1:{s:8:"eccLevel";a:14:{s:4:"name";s:8:"eccLevel";s:7:"default";N;s:4:"type";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:3:"int";s:12:"isIdentifier";b:1;}}s:10:"isVariadic";b:0;s:5:"byRef";b:0;s:10:"isPromoted";b:0;s:10:"docComment";N;s:10:"attributes";a:0:{}s:9:"startLine";i:148;s:7:"endLine";i:148;s:11:"startColumn";i:30;s:9:"endColumn";i:42;s:14:"parameterIndex";i:0;s:10:"isOptional";b:0;}}s:16:"returnsReference";b:0;s:10:"returnType";N;s:10:"attributes";a:0:{}s:10:"docComment";s:148:"/**
+ * @param int $eccLevel containing the two bits encoding a QR Code's error correction level
+ *
+ * @throws \chillerlan\QRCode\QRCodeException
+ */";s:9:"startLine";i:148;s:7:"endLine";i:155;s:11:"startColumn";i:2;s:9:"endColumn";i:2;s:10:"couldThrow";b:0;s:9:"isClosure";b:0;s:11:"isGenerator";b:0;s:10:"isVariadic";b:0;s:9:"modifiers";i:1;s:9:"namespace";s:24:"chillerlan\QRCode\Common";s:18:"declaringClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:21:"implementingClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:16:"currentClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:9:"aliasName";N;}s:10:"__toString";a:20:{s:4:"name";s:10:"__toString";s:10:"parameters";a:0:{}s:16:"returnsReference";b:0;s:10:"returnType";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:6:"string";s:12:"isIdentifier";b:1;}}s:10:"attributes";a:0:{}s:10:"docComment";s:69:"/**
+ * returns the string representation of the current ECC level
+ */";s:9:"startLine";i:160;s:7:"endLine";i:167;s:11:"startColumn";i:2;s:9:"endColumn";i:2;s:10:"couldThrow";b:0;s:9:"isClosure";b:0;s:11:"isGenerator";b:0;s:10:"isVariadic";b:0;s:9:"modifiers";i:1;s:9:"namespace";s:24:"chillerlan\QRCode\Common";s:18:"declaringClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:21:"implementingClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:16:"currentClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:9:"aliasName";N;}s:8:"getLevel";a:20:{s:4:"name";s:8:"getLevel";s:10:"parameters";a:0:{}s:16:"returnsReference";b:0;s:10:"returnType";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:3:"int";s:12:"isIdentifier";b:1;}}s:10:"attributes";a:0:{}s:10:"docComment";s:145:"/**
+ * returns the current ECC level
+ *
+ * @deprecated 6.0.1 This method will be removed. In v7, use the property "EccLevel::$level" instead.
+ */";s:9:"startLine";i:174;s:7:"endLine";i:176;s:11:"startColumn";i:2;s:9:"endColumn";i:2;s:10:"couldThrow";b:0;s:9:"isClosure";b:0;s:11:"isGenerator";b:0;s:10:"isVariadic";b:0;s:9:"modifiers";i:1;s:9:"namespace";s:24:"chillerlan\QRCode\Common";s:18:"declaringClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:21:"implementingClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:16:"currentClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:9:"aliasName";N;}s:10:"getOrdinal";a:20:{s:4:"name";s:10:"getOrdinal";s:10:"parameters";a:0:{}s:16:"returnsReference";b:0;s:10:"returnType";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:3:"int";s:12:"isIdentifier";b:1;}}s:10:"attributes";a:0:{}s:10:"docComment";s:282:"/**
+ * returns the ordinal value of the current ECC level
+ *
+ * references to the keys of the following tables:
+ *
+ * @see \chillerlan\QRCode\Common\EccLevel::MAX_BITS
+ * @see \chillerlan\QRCode\Common\EccLevel::FORMAT_PATTERN
+ * @see \chillerlan\QRCode\Common\Version::RSBLOCKS
+ */";s:9:"startLine";i:187;s:7:"endLine";i:194;s:11:"startColumn";i:2;s:9:"endColumn";i:2;s:10:"couldThrow";b:0;s:9:"isClosure";b:0;s:11:"isGenerator";b:0;s:10:"isVariadic";b:0;s:9:"modifiers";i:1;s:9:"namespace";s:24:"chillerlan\QRCode\Common";s:18:"declaringClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:21:"implementingClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:16:"currentClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:9:"aliasName";N;}s:16:"getformatPattern";a:20:{s:4:"name";s:16:"getformatPattern";s:10:"parameters";a:1:{s:11:"maskPattern";a:14:{s:4:"name";s:11:"maskPattern";s:7:"default";N;s:4:"type";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:36:"chillerlan\QRCode\Common\MaskPattern";s:12:"isIdentifier";b:0;}}s:10:"isVariadic";b:0;s:5:"byRef";b:0;s:10:"isPromoted";b:0;s:10:"docComment";N;s:10:"attributes";a:0:{}s:9:"startLine";i:199;s:7:"endLine";i:199;s:11:"startColumn";i:35;s:9:"endColumn";i:58;s:14:"parameterIndex";i:0;s:10:"isOptional";b:0;}}s:16:"returnsReference";b:0;s:10:"returnType";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:3:"int";s:12:"isIdentifier";b:1;}}s:10:"attributes";a:0:{}s:10:"docComment";s:78:"/**
+ * returns the format pattern for the given $eccLevel and $maskPattern
+ */";s:9:"startLine";i:199;s:7:"endLine";i:201;s:11:"startColumn";i:2;s:9:"endColumn";i:2;s:10:"couldThrow";b:0;s:9:"isClosure";b:0;s:11:"isGenerator";b:0;s:10:"isVariadic";b:0;s:9:"modifiers";i:1;s:9:"namespace";s:24:"chillerlan\QRCode\Common";s:18:"declaringClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:21:"implementingClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:16:"currentClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:9:"aliasName";N;}s:10:"getMaxBits";a:20:{s:4:"name";s:10:"getMaxBits";s:10:"parameters";a:0:{}s:16:"returnsReference";b:0;s:10:"returnType";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:5:"array";s:12:"isIdentifier";b:1;}}s:10:"attributes";a:0:{}s:10:"docComment";s:115:"/**
+ * returns an array with the max bit lengths for version 1-40 and the current ECC level
+ *
+ * @return int[]
+ */";s:9:"startLine";i:208;s:7:"endLine";i:214;s:11:"startColumn";i:2;s:9:"endColumn";i:2;s:10:"couldThrow";b:0;s:9:"isClosure";b:0;s:11:"isGenerator";b:0;s:10:"isVariadic";b:0;s:9:"modifiers";i:1;s:9:"namespace";s:24:"chillerlan\QRCode\Common";s:18:"declaringClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:21:"implementingClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:16:"currentClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:9:"aliasName";N;}s:20:"getMaxBitsForVersion";a:20:{s:4:"name";s:20:"getMaxBitsForVersion";s:10:"parameters";a:1:{s:7:"version";a:14:{s:4:"name";s:7:"version";s:7:"default";N;s:4:"type";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:32:"chillerlan\QRCode\Common\Version";s:12:"isIdentifier";b:0;}}s:10:"isVariadic";b:0;s:5:"byRef";b:0;s:10:"isPromoted";b:0;s:10:"docComment";N;s:10:"attributes";a:0:{}s:9:"startLine";i:219;s:7:"endLine";i:219;s:11:"startColumn";i:39;s:9:"endColumn";i:54;s:14:"parameterIndex";i:0;s:10:"isOptional";b:0;}}s:16:"returnsReference";b:0;s:10:"returnType";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:3:"int";s:12:"isIdentifier";b:1;}}s:10:"attributes";a:0:{}s:10:"docComment";s:85:"/**
+ * Returns the maximum bit length for the given version and current ECC level
+ */";s:9:"startLine";i:219;s:7:"endLine";i:221;s:11:"startColumn";i:2;s:9:"endColumn";i:2;s:10:"couldThrow";b:0;s:9:"isClosure";b:0;s:11:"isGenerator";b:0;s:10:"isVariadic";b:0;s:9:"modifiers";i:1;s:9:"namespace";s:24:"chillerlan\QRCode\Common";s:18:"declaringClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:21:"implementingClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:16:"currentClassName";s:33:"chillerlan\QRCode\Common\EccLevel";s:9:"aliasName";N;}}s:10:"traitsData";a:4:{s:7:"aliases";a:0:{}s:9:"modifiers";a:0:{}s:11:"precedences";a:0:{}s:6:"hashes";a:0:{}}}}

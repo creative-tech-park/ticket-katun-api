@@ -1,0 +1,1 @@
+O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:74:"v2-19da8406519938cdeb63e6918f4642c4e252308b087479435cd8121180cf2dcb-8.3.37";s:4:"data";a:3:{s:7:"classes";a:1:{s:31:"illuminate\encryption\encrypter";b:1;}s:9:"functions";a:0:{}s:9:"constants";a:0:{}}}

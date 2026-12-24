@@ -1,0 +1,1 @@
+O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:74:"v2-7e96ee2b259ba1c55f3a5c935ac15567e0cb771ba72ac27abe8aa8bb75b286f4-8.3.37";s:4:"data";a:3:{s:7:"classes";a:1:{s:45:"symfony\component\httpfoundation\parameterbag";b:1;}s:9:"functions";a:0:{}s:9:"constants";a:0:{}}}

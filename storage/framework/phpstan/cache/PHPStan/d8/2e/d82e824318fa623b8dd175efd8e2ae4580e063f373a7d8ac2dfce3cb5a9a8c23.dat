@@ -1,0 +1,24 @@
+O:23:"PHPStan\Cache\CacheItem":2:{s:11:"variableKey";s:38:"v3-6.75.0.6-dev-master@0b7315a-8.3.37-";s:4:"data";a:17:{s:4:"name";s:6:"sscanf";s:10:"parameters";a:3:{s:6:"string";a:14:{s:4:"name";s:6:"string";s:7:"default";N;s:4:"type";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:6:"string";s:12:"isIdentifier";b:1;}}s:10:"isVariadic";b:0;s:5:"byRef";b:0;s:10:"isPromoted";b:0;s:10:"docComment";N;s:10:"attributes";a:0:{}s:9:"startLine";i:29;s:7:"endLine";i:29;s:11:"startColumn";i:9;s:9:"endColumn";i:22;s:14:"parameterIndex";i:0;s:10:"isOptional";b:0;}s:6:"format";a:14:{s:4:"name";s:6:"format";s:7:"default";N;s:4:"type";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:6:"string";s:12:"isIdentifier";b:1;}}s:10:"isVariadic";b:0;s:5:"byRef";b:0;s:10:"isPromoted";b:0;s:10:"docComment";N;s:10:"attributes";a:0:{}s:9:"startLine";i:30;s:7:"endLine";i:30;s:11:"startColumn";i:9;s:9:"endColumn";i:22;s:14:"parameterIndex";i:1;s:10:"isOptional";b:0;}s:4:"vars";a:14:{s:4:"name";s:4:"vars";s:7:"default";N;s:4:"type";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:5:"mixed";s:12:"isIdentifier";b:1;}}s:10:"isVariadic";b:1;s:5:"byRef";b:1;s:10:"isPromoted";b:0;s:10:"docComment";N;s:10:"attributes";a:1:{i:0;a:3:{s:4:"name";s:46:"JetBrains\PhpStorm\Internal\ReturnTypeContract";s:10:"isRepeated";b:0;s:9:"arguments";a:2:{s:6:"exists";a:2:{s:4:"code";s:10:""int|null"";s:10:"attributes";a:6:{s:9:"startLine";i:31;s:7:"endLine";i:31;s:13:"startTokenPos";i:29;s:12:"startFilePos";i:1129;s:11:"endTokenPos";i:29;s:10:"endFilePos";i:1138;}}s:9:"notExists";a:2:{s:4:"code";s:12:""array|null"";s:10:"attributes";a:6:{s:9:"startLine";i:31;s:7:"endLine";i:31;s:13:"startTokenPos";i:35;s:12:"startFilePos";i:1152;s:11:"endTokenPos";i:35;s:10:"endFilePos";i:1163;}}}}}s:9:"startLine";i:31;s:7:"endLine";i:32;s:11:"startColumn";i:9;s:9:"endColumn";i:23;s:14:"parameterIndex";i:2;s:10:"isOptional";b:1;}}s:16:"returnsReference";b:0;s:10:"returnType";a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionUnionType";s:4:"data";a:1:{s:5:"types";a:3:{i:0;a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:5:"array";s:12:"isIdentifier";b:1;}}i:1;a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:3:"int";s:12:"isIdentifier";b:1;}}i:2;a:2:{s:5:"class";s:55:"PHPStan\BetterReflection\Reflection\ReflectionNamedType";s:4:"data";a:2:{s:4:"name";s:4:"null";s:12:"isIdentifier";b:1;}}}}}s:10:"attributes";a:0:{}s:10:"docComment";s:878:"/**
+ * Parses input from a string according to a format
+ * @link https://php.net/manual/en/function.sscanf.php
+ * @param string $string <p>
+ * The input string being parsed.
+ * </p>
+ * @param string $format <p>
+ * The interpreted format for str, which is
+ * described in the documentation for sprintf with
+ * following differences:
+ * Function is not locale-aware.
+ * F, g, G and
+ * b are not supported.
+ * D stands for decimal number.
+ * i stands for integer with base detection.
+ * n stands for number of characters processed so far.
+ * </p>
+ * @param mixed &...$vars [optional]
+ * @return array|int|null If only
+ * two parameters were passed to this function, the values parsed
+ * will be returned as an array. Otherwise, if optional parameters are passed,
+ * the function will return the number of assigned values. The optional
+ * parameters must be passed by reference.
+ */";s:9:"startLine";i:28;s:7:"endLine";i:35;s:11:"startColumn";i:5;s:9:"endColumn";i:5;s:10:"couldThrow";b:0;s:9:"isClosure";b:0;s:11:"isGenerator";b:0;s:10:"isVariadic";b:1;s:8:"isStatic";b:0;s:9:"namespace";N;s:13:"locatedSource";a:2:{s:5:"class";s:68:"PHPStan\BetterReflection\SourceLocator\Located\InternalLocatedSource";s:4:"data";a:4:{s:4:"name";s:6:"sscanf";s:8:"filename";s:39:"phpstorm-stubs:standard/standard_2.stub";s:13:"extensionName";s:8:"standard";s:9:"aliasName";N;}}}}

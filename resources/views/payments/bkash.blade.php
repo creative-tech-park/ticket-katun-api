@@ -43,7 +43,7 @@
     @if ($sandbox)
         <div class="test" role="note">
             <strong>{{ $bn ? 'পরীক্ষামূলক মোড (Sandbox): আসল টাকা কাটা হবে না।' : 'Test mode (sandbox): no real money is taken.' }}</strong><br>
-            {{ $bn ? 'টেস্ট বিকাশ নম্বর' : 'Test bKash number' }}: 01770618575 · OTP: 123456 · PIN: 12121
+            {{ $bn ? 'টেস্ট বিকাশ নম্বর' : 'Test bKash number' }}: 01619777282 · OTP: 123456 · PIN: 12121
         </div>
     @endif
     <div class="card">

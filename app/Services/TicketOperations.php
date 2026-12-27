@@ -25,6 +25,7 @@ final class TicketOperations
         private readonly TicketStateMachine $machine,
         private readonly TicketGenerator $generator,
         private readonly Notifier $notifier,
+        private readonly ScanAlerts $scanAlerts,
     ) {}
 
     /**
@@ -183,6 +184,7 @@ final class TicketOperations
         $before = $ticket->token_version;
         Ticket::query()->withoutGlobalScopes()->whereKey($ticket->id)->increment('token_version');
         $ticket->refresh();
+        $this->scanAlerts->markReviewed($ticket, $by); // the new QR starts with a clean scan count
         Audit::record('ticket.reissue', $ticket, ['token_version' => $before], ['token_version' => $ticket->token_version, 'reason' => $reason], $ticket->event->organization_id);
 
         return $ticket;

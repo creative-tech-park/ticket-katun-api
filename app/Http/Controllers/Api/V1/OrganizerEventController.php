@@ -87,6 +87,7 @@ class OrganizerEventController extends Controller
                 'ticket_types' => $e->ticketTypes->map(fn (TicketType $t) => $t->only(['id', 'name_bn', 'name_en', 'description', 'price_paisa', 'quantity', 'min_per_order', 'max_per_order', 'sort', 'is_hidden', 'color'])
                     + [
                         'price' => Money::present((int) $t->price_paisa),
+                        'price_display' => $e->priceDisplay($t->id),
                         'sales_start_at' => $t->sales_start_at?->toIso8601String(), 'sales_end_at' => $t->sales_end_at?->toIso8601String(),
                         'allocation' => ['online' => $t->allocation('online'), 'offline' => $t->allocation('offline')],
                         'counts' => $counts->where('ticket_type_id', $t->id)->groupBy(fn ($r) => $r->channel->value)->map(fn ($g) => $g->mapWithKeys(fn ($r) => [$r->status->value => (int) $r->getAttribute('c')])),
@@ -140,7 +141,7 @@ class OrganizerEventController extends Controller
         $event->organization_id = $org->id;
         $event->slug = $this->slugFor($data);
         $event->status = EventStatus::Draft;
-        $event->settings = EventSettings::from($request->input('settings', []))->toArray();
+        $event->settings = EventSettings::from(['price_display' => []] + $request->input('settings', []))->toArray();
         $event->save();
         Audit::record('event.create', $event, null, ['title_en' => $event->title_en], $org->id);
 
@@ -169,6 +170,8 @@ class OrganizerEventController extends Controller
             $settings = array_merge($event->settings ?? [], $request->input('settings'));
             // Turning off offline activation is a bulk action with its own confirmed endpoint.
             $settings['offline_activation_required'] = $event->setting('offline_activation_required');
+            // Set per ticket type in its own form; a copy sent back by the event form may be out of date.
+            $settings['price_display'] = $event->setting('price_display');
             if (array_key_exists('allow_manager_pdf_download', $request->input('settings')) && ! Gate::allows('downloadPdf', $event) && ! $request->user()->hasOrgRole($event->organization_id, OrgRole::Owner)) {
                 unset($settings['allow_manager_pdf_download']);
             }
@@ -178,7 +181,7 @@ class OrganizerEventController extends Controller
         $event->save();
         // A new "tickets per A4 page" choice applies to the printable PDFs already made, too.
         if ($event->setting('print_layout') !== $layoutBefore) {
-            TicketBatch::query()->where('event_id', $event->id)->whereIn('status', ['ready', 'failed'])->get()
+            TicketBatch::query()->where('event_id', $event->id)->get()
                 ->each(fn (TicketBatch $b) => $b->queueRender($event->setting('print_layout')));
         }
         Audit::record('event.update', $event, array_intersect_key($before, array_flip($dirty)), array_intersect_key($event->only($dirty), array_flip($dirty)) + ['published' => $event->status === EventStatus::Published], $event->organization_id);
@@ -269,11 +272,13 @@ class OrganizerEventController extends Controller
     public function storeType(TicketTypeRequest $request, Event $event): JsonResponse
     {
         Gate::authorize('update', $event);
-        $type = new TicketType($request->safe()->except(['channel', 'online_quantity']));
+        $invitation = $request->input('price_display') === 'invitation';
+        $type = new TicketType($this->typeData($request));
         $type->event_id = $event->id;
-        DB::transaction(function () use ($type, $request) {
+        DB::transaction(function () use ($type, $request, $event, $invitation) {
             $type->save();
-            $online = $this->onlineShare($type, $request->input('channel'), $request->input('online_quantity'));
+            $this->savePriceDisplay($event, $type, $request->input('price_display'));
+            $online = $this->onlineShare($type, $invitation ? 'offline' : $request->input('channel'), $request->input('online_quantity'));
             $type->allocations()->create(['channel' => 'online', 'quantity' => $online]);
             $type->allocations()->create(['channel' => 'offline', 'quantity' => $type->quantity - $online]);
         });
@@ -286,17 +291,24 @@ class OrganizerEventController extends Controller
     {
         Gate::authorize('update', $event);
         $type = $event->ticketTypes()->findOrFail($typeId);
-        $data = $request->safe()->except(['channel', 'online_quantity']);
+        $data = $this->typeData($request);
+        // Leaving price_display out keeps the current choice, so an invitation stays an invitation.
+        $display = $request->input('price_display') ?? $event->priceDisplay($type->id);
+        if ($display === 'invitation') {
+            $data = array_merge($data, ['price_paisa' => 0, 'is_hidden' => true]);
+        }
+        $channel = $display === 'invitation' ? 'offline' : $request->input('channel');
         $existing = Ticket::query()->where('ticket_type_id', $type->id)->where('status', '!=', 'void')->count();
         if (isset($data['quantity']) && $data['quantity'] < $existing) {
             throw new ApiException('QUANTITY_BELOW_TICKETS', "{$existing} tickets of this type already exist. Void tickets first to reduce the quantity.", 422);
         }
-        $before = $type->only(array_keys($data));
-        DB::transaction(function () use ($type, $data, $request) {
+        $before = $type->only(array_keys($data)) + ['price_display' => $event->priceDisplay($type->id)];
+        DB::transaction(function () use ($type, $data, $request, $event, $display, $channel) {
             $type->fill($data)->save();
-            if ($request->filled('channel')) {
+            $this->savePriceDisplay($event, $type, $display);
+            if ($channel) {
                 // Online / offline / both chosen in the form: same rules as "Save allocations".
-                $online = $this->onlineShare($type, $request->input('channel'), $request->input('online_quantity'));
+                $online = $this->onlineShare($type, $channel, $request->input('online_quantity'));
                 foreach (['online' => $online, 'offline' => $type->quantity - $online] as $ch => $qty) {
                     $have = Ticket::query()->where('ticket_type_id', $type->id)->where('channel', $ch)->where('status', '!=', 'void')->count();
                     if ($qty < $have) {
@@ -312,9 +324,40 @@ class OrganizerEventController extends Controller
                 $type->allocations()->updateOrCreate(['channel' => 'offline'], ['quantity' => $offline]);
             }
         });
-        Audit::record('ticket_type.update', $type, $before, $type->only(array_keys($data)), $event->organization_id);
+        // Printable PDFs already made follow the new choice. Serials, QR codes and codes stay the same.
+        if ($display !== $before['price_display']) {
+            TicketBatch::query()->where('event_id', $event->id)->where('ticket_type_id', $type->id)->get() // also one being made right now, or half its tickets would keep the old choice
+                ->each(fn (TicketBatch $b) => $b->queueRender());
+        }
+        Audit::record('ticket_type.update', $type, $before, $type->only(array_keys($data)) + ['price_display' => $display], $event->organization_id);
 
         return response()->json(['ok' => true]);
+    }
+
+    /** Columns of ticket_types from the form. An invitation is always free and never listed on the website. */
+    private function typeData(TicketTypeRequest $request): array
+    {
+        $data = $request->safe()->except(['channel', 'online_quantity', 'price_display']);
+
+        return $request->input('price_display') === 'invitation' ? array_merge($data, ['price_paisa' => 0, 'is_hidden' => true]) : $data;
+    }
+
+    private function savePriceDisplay(Event $event, TicketType $type, ?string $display): void
+    {
+        if (($display ?? 'show') === $event->priceDisplay($type->id)) {
+            return;
+        }
+        $locked = Event::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();
+        $settings = $locked->settings ?? [];
+        $map = $locked->setting('price_display');
+        unset($map[$type->id]);
+        if (in_array($display, ['hide', 'invitation'], true)) {
+            $map[$type->id] = $display;
+        }
+        $settings['price_display'] = $map;
+        $locked->forceFill(['settings' => $settings])->save();
+        $event->settings = $settings;
+        $event->syncOriginalAttribute('settings');
     }
 
     /** Online share of a ticket type for the chosen channel (default: everything online). */

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\ScanResult;
 use App\Exceptions\TokenException;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
@@ -349,14 +350,14 @@ class PublicController extends Controller
             $ticket = $verifier->resolve($token, $format);
         } catch (TokenException $e) {
             Log::notice('Invalid ticket token on verify page', ['reason' => $e->reason->value, 'ip_hash' => substr(Pepper::hash('ip:'.$request->ip()), 0, 16)]);
+            // A replaced QR still in use (lost or copied ticket): the organizer sees it, the visitor gets the same 404.
+            if ($e->reason === ScanResult::StaleToken && $e->ticket) {
+                VerifyView::record($e->ticket, $request, oldQr: true);
+            }
 
             return response()->json(['error' => ['code' => 'TICKET_INVALID', 'message' => 'This ticket is not valid.', 'details' => (object) []]], 404);
         }
-        VerifyView::create([
-            'ticket_id' => $ticket->id,
-            'ip_hash' => Pepper::hash('ip:'.$request->ip()),
-            'user_agent_hash' => hash('sha256', (string) $request->userAgent()),
-        ]);
+        VerifyView::record($ticket, $request);
 
         return response()->json(['data' => $presenter->forPublic($ticket)]);
     }

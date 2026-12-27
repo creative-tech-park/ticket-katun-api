@@ -14,6 +14,7 @@ use App\Models\ScannerDevice;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Services\ImageService;
+use App\Services\ScanAlerts;
 use App\Services\SettlementService;
 use App\Support\Audit;
 use App\Support\EventView;
@@ -123,7 +124,7 @@ class OrganizerController extends Controller
         return response()->json(['ok' => true]);
     }
 
-    public function dashboard(): JsonResponse
+    public function dashboard(ScanAlerts $scanAlerts): JsonResponse
     {
         $orgId = $this->ctx->id();
         $eventIds = Event::query()->pluck('id');
@@ -146,6 +147,7 @@ class OrganizerController extends Controller
                 'checked_in' => Ticket::query()->where('status', 'used')->count(),
             ],
             'alerts' => FraudFlag::query()->whereIn('event_id', $eventIds)->whereNull('resolved_at')->latest()->limit(20)->get(['id', 'event_id', 'ticket_id', 'type', 'message', 'created_at']),
+            'scan_alerts' => $scanAlerts->summary($eventIds),
             'organization_status' => Organization::query()->whereKey($orgId)->value('status'),
         ]);
     }

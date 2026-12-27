@@ -97,6 +97,17 @@ class Event extends Model
         return $this->settingsDto()->get($key);
     }
 
+    /** How printed tickets of this type show the price: show | hide | invitation. */
+    public function priceDisplay(int $ticketTypeId): string
+    {
+        return $this->setting('price_display')[$ticketTypeId] ?? 'show';
+    }
+
+    public function isInvitation(int $ticketTypeId): bool
+    {
+        return $this->priceDisplay($ticketTypeId) === 'invitation';
+    }
+
     /** @return BelongsTo<Organization, $this> */
     public function organization(): BelongsTo
     {

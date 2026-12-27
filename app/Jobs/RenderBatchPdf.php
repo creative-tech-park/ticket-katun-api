@@ -12,6 +12,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 use ZipArchive;
@@ -50,14 +51,24 @@ class RenderBatchPdf implements ShouldQueue
         if ($tickets->isNotEmpty()) {
             $name = sprintf('%s/tickets-%04d-%04d.pdf', $dir, $tickets->first()->serial, $tickets->last()->serial);
             $disk->put($name, $renderer->renderBatchChunk($batch, $tickets));
-            $files = $batch->refresh()->files ?? [];
-            $files[] = $name;
-            $batch->forceFill(['files' => array_values(array_unique($files))])->save();
+            DB::transaction(function () use ($batch, $name) {
+                $locked = TicketBatch::query()->lockForUpdate()->findOrFail($batch->id);
+                $files = array_unique([...($locked->files ?? []), $name]);
+                sort($files, SORT_NATURAL);
+                $locked->forceFill(['files' => $files])->save();
+            });
+            $batch->refresh();
         }
 
         if ($tickets->count() === $size && Ticket::query()->withoutGlobalScopes()->where('batch_id', $batch->id)->count() > ($this->chunk + 1) * $size) {
             static::dispatch($batch->id, $this->chunk + 1);
 
+            return;
+        }
+
+        // A newer rebuild started while this one was running (layout or price choice changed) and has
+        // not made every file yet: that one finishes the batch. A ZIP with missing tickets is never "ready".
+        if (count($batch->files ?? []) < (int) ceil(Ticket::query()->withoutGlobalScopes()->where('batch_id', $batch->id)->count() / $size)) {
             return;
         }
 

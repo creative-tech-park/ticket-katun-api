@@ -122,6 +122,7 @@ class TicketBoardController extends Controller
 
         return response()->json(['data' => $this->row($t, $this->presenter->totalFor($event->id)) + [
             'price' => Money::present((int) $t->ticketType->price_paisa),
+            'invitation' => $event->isInvitation($t->ticket_type_id),
             'manual_code' => in_array($t->status, [TicketStatus::Active, TicketStatus::Inactive], true) ? $this->presenter->manualCode($t) : null,
             'issue_note' => $t->issue_note,
             'activated_at' => $t->activated_at?->toIso8601String(), 'activated_by' => $names[$t->activated_by]['name'] ?? null,
@@ -154,6 +155,9 @@ class TicketBoardController extends Controller
         }
         if ($t->status !== TicketStatus::Inactive) {
             throw new ApiException('NOT_INACTIVE', 'Only a not-yet-activated printed ticket can be issued.', 422);
+        }
+        if ($event->isInvitation($t->ticket_type_id)) {
+            $data['payment_status'] = 'complimentary'; // an invitation never takes money
         }
         $customerPhone = null;
         if (! empty($data['customer_phone'])) {

@@ -24,7 +24,13 @@ final class EventSettings
         'allow_seller_discount' => false,
         'accent_color' => '#D02A14', // Katun Red, text-safe shade (logo pack)
         'helpline' => null,
+        // Ticket type id => 'hide' | 'invitation'. Types that are not listed print their price.
+        // Kept here (not on ticket_types) so the live database needs no change.
+        'price_display' => [],
     ];
+
+    /** Printed (offline) tickets of a type: price shown, price left out, or an invitation (free, no price). */
+    public const PRICE_DISPLAY = ['show', 'hide', 'invitation'];
 
     private function __construct(private readonly array $values) {}
 
@@ -50,6 +56,9 @@ final class EventSettings
         if (! preg_match('/^#[0-9A-Fa-f]{6}$/', (string) $v['accent_color'])) {
             $v['accent_color'] = self::DEFAULTS['accent_color'];
         }
+
+        $v['price_display'] = array_filter(is_array($v['price_display']) ? $v['price_display'] : [],
+            fn ($mode, $typeId) => is_int($typeId) && in_array($mode, ['hide', 'invitation'], true), ARRAY_FILTER_USE_BOTH);
 
         return new self($v);
     }

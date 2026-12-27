@@ -209,6 +209,8 @@ Route::prefix('v1')->group(function () {
         Route::post('events/{event}/board/{ticket}/watch', [Board::class, 'watch']);
         Route::post('events/{event}/board-pdf', [Board::class, 'pdfUrl'])->middleware('password.recent');
         Route::get('events/{event}/live', [OrgTicket::class, 'live']);
+        Route::get('events/{event}/scan-alerts', [OrgTicket::class, 'scanAlerts']);
+        Route::post('events/{event}/scan-alerts/{ticket}/reviewed', [OrgTicket::class, 'scanReviewed']);
         Route::get('events/{event}/orders', [OrgTicket::class, 'orders']);
         Route::post('events/{event}/orders/{order}/refund', [OrgTicket::class, 'requestRefund']);
         Route::get('events/{event}/export', [OrgTicket::class, 'export']);
@@ -232,6 +234,7 @@ Route::prefix('v1')->group(function () {
             Route::get('refunds', [Admin::class, 'refunds']);
             Route::get('settlements', [Admin::class, 'settlements']);
             Route::get('fraud', [Admin::class, 'fraud']);
+            Route::get('scan-alerts', [Admin::class, 'scanAlerts']);
             Route::get('audit', [Admin::class, 'audit']);
         });
         Route::middleware($ops)->group(function () {

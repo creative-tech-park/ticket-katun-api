@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\EventSettings;
 use Illuminate\Foundation\Http\FormRequest;
 
 class TicketTypeRequest extends FormRequest
@@ -28,6 +29,8 @@ class TicketTypeRequest extends FormRequest
             'color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             // Where it is sold: online (website), offline (printed, sold by sellers) or both.
             'channel' => ['nullable', 'in:online,offline,both'],
+            // Printed tickets: show the price, leave it out, or print an invitation (always free and offline).
+            'price_display' => ['nullable', 'in:'.implode(',', EventSettings::PRICE_DISPLAY)],
             'online_quantity' => ['nullable', 'required_if:channel,both', 'integer', 'min:1', 'lt:quantity'],
         ];
     }

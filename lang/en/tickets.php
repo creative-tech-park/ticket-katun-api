@@ -11,5 +11,6 @@ return [
     // Printed on offline tickets, which are not valid until a sales person activates them.
     'offline_warning_title' => 'NOT VALID UNTIL ACTIVATED',
     'offline_warning' => 'Scan this QR code with the sales person in front of you. If the page does not say ACTIVATED, do not accept the ticket and do not pay. After activation the page shows your phone number as 019*****001 (first 3 and last 3 digits).',
+    'invitation_warning' => 'Scan this QR code before you accept this invitation. Accept it only if the page says ACTIVATED. If it does not, do not take it.',
     'one_entry' => 'One entry per ticket. A copied ticket is rejected after its first use.',
 ];

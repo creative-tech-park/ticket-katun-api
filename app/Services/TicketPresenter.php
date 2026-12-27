@@ -59,6 +59,7 @@ final class TicketPresenter
             'status' => $status,
             'serial_label' => $ticket->serialLabel($this->totalFor($event->id)),
             'ticket_type' => ['name_bn' => $ticket->ticketType->name_bn, 'name_en' => $ticket->ticketType->name_en],
+            'invitation' => $ticket->channel === TicketChannel::Offline && $event->isInvitation($ticket->ticket_type_id),
             'used_at' => $status === 'used' ? $ticket->used_at?->toIso8601String() : null,
             'used_gate' => $status === 'used' ? $ticket->usedGate?->name : null,
             'sold_via' => in_array($status, ['active', 'used'], true) ? $this->soldVia($ticket, includePhone: (bool) $settings->get('show_seller_phone_on_verify')) : null,

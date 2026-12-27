@@ -48,6 +48,7 @@ final class CheckinService
 
         $ticket = null;
         $result = null;
+        $staleTicketId = null;
         try {
             if ($token !== null) {
                 $ticket = $this->verifier->resolve($token, TicketToken::FORMAT_ENTRY);
@@ -56,6 +57,8 @@ final class CheckinService
             }
         } catch (TokenException $e) {
             $result = $e->reason;
+            // Old QR of a reissued ticket: note which ticket it was (log only, staff still see just "old QR").
+            $staleTicketId = $e->ticket?->event_id === $event->id ? $e->ticket->id : null;
             // A correct serial + code for another event of the same organizer is a real ticket at
             // the wrong entrance, not a fake. The code is the credential, so this reveals nothing.
             if ($token === null && in_array($result, [ScanResult::NotFound, ScanResult::InvalidSignature], true)) {
@@ -90,7 +93,7 @@ final class CheckinService
             }
         }
 
-        $this->log($event->id, $ticket?->id, $gate->id, $user->id, $device?->id, $payloadHash, $result, $ip, $method);
+        $this->log($event->id, $ticket->id ?? $staleTicketId, $gate->id, $user->id, $device?->id, $payloadHash, $result, $ip, $method);
         $this->watchForFraud($event->id, $ticket, $device, $result);
         if ($ticket && $ticket->holder_phone_hash && in_array($result, [ScanResult::ValidPending, ScanResult::Approved], true)) {
             $extra['phone_check'] = self::phoneCheckToken($ticket, $user, $device);

@@ -24,6 +24,7 @@ use App\Models\TicketBatch;
 use App\Models\VerifyView;
 use App\Services\Notifier;
 use App\Services\RefundService;
+use App\Services\ScanAlerts;
 use App\Services\SettlementService;
 use App\Services\TicketOperations;
 use App\Services\TicketPdfRenderer;
@@ -250,6 +251,28 @@ class OrganizerTicketController extends Controller
             'flags' => FraudFlag::query()->where('event_id', $event->id)->whereNull('resolved_at')->latest()->limit(20)->get(['id', 'type', 'message', 'created_at']),
             'generated_at' => now()->toIso8601String(),
         ]);
+    }
+
+    // ---- Tickets scanned again and again by any camera ------------------------
+
+    public function scanAlerts(Request $request, Event $event, ScanAlerts $alerts): JsonResponse
+    {
+        Gate::authorize('reports', $event);
+        $request->validate(['page' => ['nullable', 'integer', 'min:1', 'max:10000']]);
+        $page = $alerts->forEvent($event, (int) $request->input('page', 1));
+
+        return response()->json([
+            'data' => $page->items(), 'min_scans' => ScanAlerts::MIN_SCANS,
+            'meta' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()],
+        ]);
+    }
+
+    public function scanReviewed(Request $request, Event $event, string $ticketId, ScanAlerts $alerts): JsonResponse
+    {
+        Gate::authorize('manageTickets', $event);
+        $alerts->review($event, $this->ticket($event, $ticketId), $request->user());
+
+        return response()->json(['ok' => true]);
     }
 
     // ---- Orders, attendees, exports --------------------------------------------

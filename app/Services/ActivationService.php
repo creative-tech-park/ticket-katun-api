@@ -47,7 +47,8 @@ final class ActivationService
             'result' => $allowed ? ($ticket->status === TicketStatus::Inactive ? 'can_activate' : 'not_inactive') : 'not_allowed',
             'allowed' => $allowed,
             'ticket' => $this->presenter->forStaff($ticket),
-            'price' => $ticket->ticketType->price_paisa,
+            'price' => $ticket->event->isInvitation($ticket->ticket_type_id) ? 0 : $ticket->ticketType->price_paisa,
+            'invitation' => $ticket->event->isInvitation($ticket->ticket_type_id),
             'allow_discount' => (bool) $ticket->event->setting('allow_seller_discount'),
         ];
     }
@@ -86,7 +87,12 @@ final class ActivationService
             throw ApiException::forbidden('This ticket is outside your assigned serial range.');
         }
 
-        $price = (int) $ticket->ticketType->price_paisa;
+        // An invitation is free whatever the app sends (an older copy of the seller app may still send a price).
+        $invitation = $ticket->event->isInvitation($ticket->ticket_type_id);
+        if ($invitation) {
+            $data = array_merge($data, ['amount_paisa' => 0, 'sale_method' => 'other']);
+        }
+        $price = $invitation ? 0 : (int) $ticket->ticketType->price_paisa;
         $amount = array_key_exists('amount_paisa', $data) && $data['amount_paisa'] !== null ? (int) $data['amount_paisa'] : $price;
         if ($amount !== $price && ! $ticket->event->setting('allow_seller_discount')) {
             throw new ApiException('AMOUNT_NOT_ALLOWED', 'The amount must equal the ticket price.', 422);
@@ -107,6 +113,7 @@ final class ActivationService
             'activated_by' => $user->id,
             'sale_method' => $data['sale_method'],
             'sale_amount_paisa' => $amount,
+            ...($invitation ? ['payment_status' => 'complimentary'] : []),
             'holder_name' => $data['buyer_name'] ?? $ticket->holder_name, // keep a name the organizer wrote on it earlier
             'holder_phone' => encrypt($phone, false),
             'holder_phone_hash' => Phone::hash($phone),

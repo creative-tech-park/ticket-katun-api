@@ -38,6 +38,7 @@ use App\Services\Payments\GatewayVerification;
 use App\Services\Payments\PaymentService;
 use App\Services\RefundService;
 use App\Services\ReservationService;
+use App\Services\ScanAlerts;
 use App\Services\SettlementService;
 use App\Services\TicketOperations;
 use App\Services\TicketPresenter;
@@ -460,6 +461,12 @@ class AdminController extends Controller
                 ->selectRaw('ip, COUNT(*) c')->groupBy('ip')->orderByDesc('c')->limit(50)->get(),
             'overrides' => CheckinOverride::query()->latest('id')->limit(50)->get(),
         ]);
+    }
+
+    /** Events with tickets scanned again and again; each event's table is the organizer's own list. */
+    public function scanAlerts(ScanAlerts $alerts): JsonResponse
+    {
+        return response()->json(['data' => $alerts->summary()]);
     }
 
     public function resolveFlag(int $id): JsonResponse

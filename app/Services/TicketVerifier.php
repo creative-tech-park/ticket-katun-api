@@ -32,7 +32,9 @@ final class TicketVerifier
             throw new TokenException(ScanResult::InvalidSignature);
         }
         if ($parsed->tokenVersion !== $ticket->token_version) {
-            throw new TokenException($parsed->tokenVersion < $ticket->token_version ? ScanResult::StaleToken : ScanResult::InvalidSignature);
+            throw $parsed->tokenVersion < $ticket->token_version
+                ? new TokenException(ScanResult::StaleToken, $ticket)
+                : new TokenException(ScanResult::InvalidSignature);
         }
 
         return $ticket;

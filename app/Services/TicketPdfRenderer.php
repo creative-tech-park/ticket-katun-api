@@ -255,6 +255,8 @@ final class TicketPdfRenderer
         $helpline = e((string) (Phone::display($event->setting('helpline') ?? $event->organization->phone) ?? $event->organization->phone ?? ''));
         $serial = e($ticket->serialLabel($total));
         $manual = e($this->presenter->manualCode($ticket));
+        // Printed tickets only: the organizer may leave the price out or print an invitation (Ticket types).
+        $display = $ticket->channel->value === 'offline' ? $event->priceDisplay($ticket->ticket_type_id) : 'show';
         $price = str_replace('৳', '<span class="bn">৳</span>', e(Money::format((int) $type->price_paisa)));
         $holderName = $holder['name'] ?? $ticket->holder_name;
         $holderPhone = $holder['phone'] ?? $ticket->holder_phone_masked;
@@ -280,16 +282,20 @@ final class TicketPdfRenderer
             .$cell('Time', e($start->format('g:i A')).($doors ? '<span class="muted"> (doors '.e($doors->format('g:i A')).')</span>' : ''))
             .'</tr><tr>'
             .$cell('Ticket', '<span class="type">'.e($type->name_en).'</span> <span class="bn" style="font-size:9pt;color:#6B7280">'.e($type->name_bn).'</span>')
-            .$cell('Price', $price)
-            .'</tr><tr>'
-            .$cell('Ticket no.', '<span class="serial">'.$serial.'</span>')
-            .$cell('Code', '<span class="code">'.$manual.'</span>')
-            .'</tr>'
-            .(($holderLines || ! empty($holder['order'])) ? '<tr>'
-                .'<td style="padding:1.2mm 3mm 1.2mm 0;vertical-align:top;"><div class="label">Holder</div>'.($holderLines ? implode('', $holderLines) : '<div class="value">—</div>').'</td>'
-                .$cell('Order', e((string) ($holder['order'] ?? '—')))
-                .'</tr>' : '')
-            .'</table>';
+            .match ($display) {
+                'hide' => '<td></td>',
+                'invitation' => $cell('Category', 'INVITATION <span class="bn" style="font-size:9pt">আমন্ত্রণপত্র</span>'),
+                default => $cell('Price', $price),
+            }
+        .'</tr><tr>'
+        .$cell('Ticket no.', '<span class="serial">'.$serial.'</span>')
+        .$cell('Code', '<span class="code">'.$manual.'</span>')
+        .'</tr>'
+        .(($holderLines || ! empty($holder['order'])) ? '<tr>'
+            .'<td style="padding:1.2mm 3mm 1.2mm 0;vertical-align:top;"><div class="label">Holder</div>'.($holderLines ? implode('', $holderLines) : '<div class="value">—</div>').'</td>'
+            .$cell('Order', e((string) ($holder['order'] ?? '—')))
+            .'</tr>' : '')
+        .'</table>';
 
         // Platform notice (Admin → Settings → Ticket text), then the organizer's own terms.
         $rules = $this->noticeBox(TicketNotice::get(), $tight)
@@ -298,10 +304,11 @@ final class TicketPdfRenderer
         // Offline tickets are printed before they are sold: the buyer checks activation with the seller present.
         $warning = '';
         if ($ticket->channel->value === 'offline' && in_array($ticket->status->value, ['inactive', 'available'], true)) {
+            $text = $display === 'invitation' ? 'tickets.invitation_warning' : 'tickets.offline_warning';
             $warning = '<div style="border:0.6mm solid #B91C1C;background:#FEF2F2;padding:'.($tight ? '1.8mm 3.5mm' : '2.5mm 4mm').';">'
                 .'<div style="font-weight:bold;color:#B91C1C;font-size:11pt">'.e((string) trans('tickets.offline_warning_title', [], 'en')).' <span class="bn">/ '.e((string) trans('tickets.offline_warning_title', [], 'bn')).'</span></div>'
-                .'<div style="font-weight:bold;color:#111827;font-size:8.5pt;margin-top:0.6mm">'.e((string) trans('tickets.offline_warning', [], 'en')).'</div>'
-                .'<div class="bn" style="font-weight:bold;color:#111827;font-size:8.5pt;margin-top:0.4mm">'.e((string) trans('tickets.offline_warning', [], 'bn')).'</div>'
+                .'<div style="font-weight:bold;color:#111827;font-size:8.5pt;margin-top:0.6mm">'.e((string) trans($text, [], 'en')).'</div>'
+                .'<div class="bn" style="font-weight:bold;color:#111827;font-size:8.5pt;margin-top:0.4mm">'.e((string) trans($text, [], 'bn')).'</div>'
                 .'</div>';
         }
 

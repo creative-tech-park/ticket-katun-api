@@ -597,6 +597,8 @@ class AdminController extends Controller
     {
         return Setting::publicValues() + [
             'logo' => EventView::image(Setting::get('logo_path')),
+            'logo_dark' => EventView::image(Setting::get('logo_dark_path')),
+            'logo_pdf' => EventView::image(Setting::get('logo_pdf_path')),
             'ticket_notice' => TicketNotice::get(),
             'ticket_notice_default' => TicketNotice::defaults(),
             'ticket_tagline' => TicketNotice::tagline(),

@@ -268,6 +268,7 @@ class PublicController extends Controller
 
         return $s + [
             'logo' => EventView::image(Setting::get('logo_path')),
+            'logo_dark' => EventView::image(Setting::get('logo_dark_path')),
             'gateways' => Integrations::enabledGateways(),
             'auth' => [
                 'google_client_id' => $google !== '' ? $google : null,

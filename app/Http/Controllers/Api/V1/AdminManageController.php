@@ -576,12 +576,13 @@ class AdminManageController extends Controller
         return response()->json(['ok' => true, 'info' => $info]);
     }
 
-    public function uploadLogo(Request $request, ImageService $images): JsonResponse
+    public function uploadLogo(Request $request, ImageService $images, string $variant = 'light'): JsonResponse
     {
+        $key = ['light' => 'logo_path', 'dark' => 'logo_dark_path', 'pdf' => 'logo_pdf_path'][$variant];
         $request->validate(['file' => ['required', 'file', 'max:'.config('ticketkatun.uploads.max_kb'), 'mimes:jpg,jpeg,png,webp']]);
         $path = $images->storePublicImage($request->file('file'), 'brand', 800);
-        Setting::put('logo_path', $path);
-        Audit::record('settings.logo', 'Setting:logo_path', null, ['path' => $path]);
+        Setting::put($key, $path);
+        Audit::record('settings.logo', 'Setting:'.$key, null, ['path' => $path]);
 
         return response()->json(['logo_path' => $path, 'logo' => EventView::image($path)]);
     }

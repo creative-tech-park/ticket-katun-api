@@ -183,7 +183,7 @@ final class TicketPdfRenderer
 
     private function platformLogo(float $heightMm): string
     {
-        $path = $this->logoPath(Setting::get('logo_path'));
+        $path = $this->logoPath(Setting::get('logo_pdf_path')) ?? $this->logoPath(Setting::get('logo_path'));
         if ($path) {
             return '<img src="'.e($path).'" style="height:'.$heightMm.'mm;" />';
         }

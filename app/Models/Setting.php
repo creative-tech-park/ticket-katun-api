@@ -23,7 +23,9 @@ class Setting extends Model
     public const DEFAULTS = [
         // Brand & contact (sample values; edit in Admin → Settings).
         'brand_name' => 'TicketKatun',
-        'logo_path' => null,
+        'logo_path' => null, // for light backgrounds
+        'logo_dark_path' => null, // for dark backgrounds
+        'logo_pdf_path' => null, // ticket PDFs; falls back to logo_path
         'contact_phone' => '+8801889992917',
         'contact_whatsapp' => '01889992917',
         'contact_email' => 'info@ticketkatun.com',

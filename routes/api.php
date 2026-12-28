@@ -281,7 +281,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware($super)->group(function () {
             Route::get('settings', [Admin::class, 'settings']);
             Route::put('settings', [Admin::class, 'saveSettings']);
-            Route::post('branding/logo', [Manage::class, 'uploadLogo']);
+            Route::post('branding/logo/{variant?}', [Manage::class, 'uploadLogo'])->whereIn('variant', ['light', 'dark', 'pdf']);
             Route::get('integrations', [Manage::class, 'integrations']);
             Route::put('integrations', [Manage::class, 'saveIntegrations'])->middleware('password.recent');
             Route::post('integrations/test', [Manage::class, 'testIntegration']);

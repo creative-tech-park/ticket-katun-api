@@ -21,7 +21,7 @@ jobs:
           username: ${{ secrets.FTP_USER }}
           password: ${{ secrets.FTP_PASS }}
           protocol: ftps
-          server-dir: api.ticketkatun.com/
+          server-dir: ./
           exclude: |
             **/.git*
             **/.git*/**

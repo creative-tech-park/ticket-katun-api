@@ -40,6 +40,7 @@ use App\Services\RefundService;
 use App\Services\ReservationService;
 use App\Services\ScanAlerts;
 use App\Services\SettlementService;
+use App\Services\TicketLeads;
 use App\Services\TicketOperations;
 use App\Services\TicketPresenter;
 use App\Services\TicketStateMachine;
@@ -301,7 +302,7 @@ class AdminController extends Controller
     {
         $data = $request->validate([
             'action' => ['required', 'in:activate,deactivate'], 'preview' => ['nullable', 'boolean'],
-            'ticket_type_id' => ['nullable', 'integer'], 'batch_id' => ['nullable', 'integer'],
+            'ticket_type_id' => ['nullable', 'integer'], 'batch_id' => ['nullable', 'integer'], 'seller_id' => ['nullable', 'integer'],
             'serial_from' => ['nullable', 'integer', 'min:1'], 'serial_to' => ['nullable', 'integer', 'min:1'],
         ]);
         if ($request->boolean('preview')) {
@@ -467,6 +468,12 @@ class AdminController extends Controller
     public function scanAlerts(ScanAlerts $alerts): JsonResponse
     {
         return response()->json(['data' => $alerts->summary()]);
+    }
+
+    /** Events with customer numbers collected on the ticket page; the table itself is the organizer's. */
+    public function leads(TicketLeads $leads): JsonResponse
+    {
+        return response()->json(['data' => $leads->summary()]);
     }
 
     public function resolveFlag(int $id): JsonResponse

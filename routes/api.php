@@ -49,6 +49,10 @@ Route::prefix('v1')->group(function () {
         Route::get('public/verify/{token}', [Pub::class, 'verify']);
         Route::get('public/verify-v/{token}', [Pub::class, 'verifyV']);
     });
+    Route::middleware(['throttle:ticket-phone', 'no-store'])->group(function () {
+        Route::post('public/verify/{token}/phone', [Pub::class, 'verifyPhone'])->name('verify.phone');
+        Route::post('public/verify-v/{token}/phone', [Pub::class, 'verifyPhone'])->name('verify-v.phone');
+    });
 
     // ---- Checkout (never cached) ---------------------------------------------------
     Route::prefix('checkout')->middleware('no-store')->group(function () {
@@ -211,6 +215,8 @@ Route::prefix('v1')->group(function () {
         Route::get('events/{event}/live', [OrgTicket::class, 'live']);
         Route::get('events/{event}/scan-alerts', [OrgTicket::class, 'scanAlerts']);
         Route::post('events/{event}/scan-alerts/{ticket}/reviewed', [OrgTicket::class, 'scanReviewed']);
+        Route::get('events/{event}/leads', [OrgTicket::class, 'leads']);
+        Route::get('events/{event}/leads/export', [OrgTicket::class, 'leadsExport']);
         Route::get('events/{event}/orders', [OrgTicket::class, 'orders']);
         Route::post('events/{event}/orders/{order}/refund', [OrgTicket::class, 'requestRefund']);
         Route::get('events/{event}/export', [OrgTicket::class, 'export']);
@@ -235,6 +241,7 @@ Route::prefix('v1')->group(function () {
             Route::get('settlements', [Admin::class, 'settlements']);
             Route::get('fraud', [Admin::class, 'fraud']);
             Route::get('scan-alerts', [Admin::class, 'scanAlerts']);
+            Route::get('leads', [Admin::class, 'leads']);
             Route::get('audit', [Admin::class, 'audit']);
         });
         Route::middleware($ops)->group(function () {

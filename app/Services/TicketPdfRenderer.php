@@ -188,8 +188,7 @@ final class TicketPdfRenderer
             return '<img src="'.e($path).'" style="height:'.$heightMm.'mm;" />';
         }
 
-        // Official logo (black "ticket", red "katun") on the white header.
-        return '<img src="'.e(resource_path('brand/logo.svg')).'" style="height:'.$heightMm.'mm;" />';
+        return '<span class="orgname">'.e((string) Setting::get('brand_name')).'</span>';
     }
 
     private function organizerLogo(Event $event, float $heightMm): string

@@ -17,6 +17,7 @@ use App\Models\Post;
 use App\Models\Setting;
 use App\Models\Venue;
 use App\Models\VerifyView;
+use App\Services\TicketLeads;
 use App\Services\TicketPresenter;
 use App\Services\TicketVerifier;
 use App\Support\EventView;
@@ -345,6 +346,28 @@ class PublicController extends Controller
         return $this->verifyWith($request, $token, TicketToken::FORMAT_VERIFY, $verifier, $presenter);
     }
 
+    /**
+     * The visitor's phone number for a printed ticket that was activated without one. Entry never depends
+     * on it. An invalid token gets the same generic 404 as the page itself.
+     */
+    public function verifyPhone(Request $request, string $token, TicketVerifier $verifier, TicketLeads $leads, TicketPresenter $presenter): JsonResponse
+    {
+        $data = $request->validate(['phone' => ['required', 'string', 'max:20']]);
+        try {
+            $ticket = $verifier->resolve($token, $request->routeIs('verify-v.phone') ? TicketToken::FORMAT_VERIFY : TicketToken::FORMAT_ENTRY);
+        } catch (TokenException) {
+            return $this->notValid();
+        }
+        $leads->store($ticket, $data['phone'], TicketLeads::device($request), $request->ip());
+
+        return response()->json(['data' => $presenter->forPublic($ticket) + ['asks_phone' => false]]);
+    }
+
+    private function notValid(): JsonResponse
+    {
+        return response()->json(['error' => ['code' => 'TICKET_INVALID', 'message' => 'This ticket is not valid.', 'details' => (object) []]], 404);
+    }
+
     private function verifyWith(Request $request, string $token, int $format, TicketVerifier $verifier, TicketPresenter $presenter): JsonResponse
     {
         try {
@@ -356,11 +379,18 @@ class PublicController extends Controller
                 VerifyView::record($e->ticket, $request, oldQr: true);
             }
 
-            return response()->json(['error' => ['code' => 'TICKET_INVALID', 'message' => 'This ticket is not valid.', 'details' => (object) []]], 404);
+            return $this->notValid();
         }
         VerifyView::record($ticket, $request);
 
-        return response()->json(['data' => $presenter->forPublic($ticket)]);
+        $data = $presenter->forPublic($ticket);
+        $asks = app(TicketLeads::class)->asks($ticket, TicketLeads::device($request));
+        if ($asks) {
+            // Behind the phone question: nothing about the sale is sent before a number is given.
+            $data['sold_via'] = $data['buyer_phone_masked'] = $data['event']['helpline'] = null;
+        }
+
+        return response()->json(['data' => $data + ['asks_phone' => $asks]]);
     }
 
     /** /llms.txt source data. */

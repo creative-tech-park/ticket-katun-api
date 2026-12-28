@@ -17,6 +17,8 @@ class BulkStatusRequest extends FormRequest
             'action' => ['required', 'in:activate,deactivate'],
             'ticket_type_id' => ['nullable', 'integer'],
             'batch_id' => ['nullable', 'integer'],
+            // Sales person (team member) the tickets are activated for, or taken back from. Empty = the organizer.
+            'seller_id' => ['nullable', 'integer'],
             'serial_from' => ['nullable', 'integer', 'min:1'],
             'serial_to' => ['nullable', 'integer', 'min:1', 'gte:serial_from'],
         ];

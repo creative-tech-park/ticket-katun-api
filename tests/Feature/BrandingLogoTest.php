@@ -30,7 +30,7 @@ it('prints the PDF logo, falling back to the light logo', function () {
         return md5($path.'|'.filemtime(Storage::disk('public')->path($path)));
     };
 
-    expect($html())->toContain('logo.svg');
+    expect($html())->toContain('TicketKatun')->not->toContain('<img');
     $light = $store('logo_path');
     expect($html())->toContain($light);
     $pdf = $store('logo_pdf_path');

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\ApiException;
+use App\Models\Setting;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -108,8 +109,11 @@ final class ImageService
         $white = imagecolorallocate($img, 255, 255, 255);
         $line = mb_strimwidth($title, 0, 48, '…');
         imagettftext($img, 44, 0, 50, 530, $white, $font, $line);
-        // Official reverse logo (logo pack) under the title.
-        $logo = @imagecreatefrompng(resource_path('brand/logo-reverse-600.png'));
+        // The uploaded dark-background logo, if any, under the title.
+        $logoPath = Setting::get('logo_dark_path');
+        $logo = $logoPath && Storage::disk('public')->exists($logoPath)
+            ? @imagecreatefromstring((string) Storage::disk('public')->get($logoPath))
+            : false;
         if ($logo) {
             imagealphablending($img, true);
             $lh = 36;

@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Models\Admin;
 use App\Models\Event;
 use App\Models\User;
 use App\Services\TicketOperations;
@@ -23,7 +24,7 @@ class BulkStatusJob implements ShouldQueue
     public function handle(TicketOperations $ops): void
     {
         $event = Event::query()->withoutGlobalScopes()->findOrFail($this->eventId);
-        $user = User::findOrFail($this->userId);
+        $user = User::query()->find($this->userId) ?? Admin::query()->findOrFail($this->userId); // organizer or platform admin
         Auth::setUser($user);
         $ops->bulk($event, $this->scope, $this->action, $user);
     }

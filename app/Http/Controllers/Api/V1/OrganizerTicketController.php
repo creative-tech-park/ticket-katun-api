@@ -26,6 +26,7 @@ use App\Services\Notifier;
 use App\Services\RefundService;
 use App\Services\ScanAlerts;
 use App\Services\SettlementService;
+use App\Services\TicketLeads;
 use App\Services\TicketOperations;
 use App\Services\TicketPdfRenderer;
 use App\Services\TicketPresenter;
@@ -182,6 +183,9 @@ class OrganizerTicketController extends Controller
             ->each(fn ($s) => $items->push(['at' => Carbon::parse($s->created_at)->toIso8601String(), 'type' => $s->kind.'.'.$s->result, 'detail' => ['gate' => $s->getAttribute('gate'), 'by' => $s->getAttribute('user'), 'method' => $s->method]]));
         CheckinOverride::query()->where('ticket_id', $t->id)->get()
             ->each(fn ($o) => $items->push(['at' => Carbon::parse($o->created_at)->toIso8601String(), 'type' => 'override', 'detail' => ['reason' => $o->reason]]));
+        foreach (app(TicketLeads::class)->history(app(TicketLeads::class)->of($t), false) as $h) {
+            $items->push(['at' => $h['at'], 'type' => 'customer_number', 'detail' => ['by' => $h['phone']]]);
+        }
         if ($t->order_id) {
             $items->push(['at' => $t->sold_at?->toIso8601String(), 'type' => 'sold_online', 'detail' => null]);
         }
@@ -275,6 +279,57 @@ class OrganizerTicketController extends Controller
         return response()->json(['ok' => true]);
     }
 
+    // ---- Customer numbers given on the ticket page (tickets activated without one) ----
+
+    public function leads(Request $request, Event $event, TicketLeads $leads): JsonResponse
+    {
+        Gate::authorize('reports', $event);
+        $request->validate(['page' => ['nullable', 'integer', 'min:1', 'max:10000'], 'q' => ['nullable', 'string', 'max:20'], 'full_phones' => ['nullable', 'boolean']]);
+        $full = $this->fullPhones($request, $event);
+        if ($full) {
+            Audit::record('leads.view', $event, null, ['full_phones' => true], $event->organization_id);
+        }
+        $page = $leads->forEvent($event, (int) $request->input('page', 1), (string) $request->input('q', ''), $full);
+
+        return response()->json([
+            'data' => $page->items(), 'full_phones' => $full,
+            'meta' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()],
+        ]);
+    }
+
+    public function leadsExport(Request $request, Event $event, TicketLeads $leads): StreamedResponse
+    {
+        Gate::authorize('reports', $event);
+        $full = $this->fullPhones($request, $event);
+        Audit::record('export.leads', $event, null, ['full_phones' => $full], $event->organization_id);
+
+        return response()->streamDownload(function () use ($event, $leads, $full) {
+            $rows = [];
+            $page = 0;
+            do {
+                $list = $leads->forEvent($event, ++$page, full: $full);
+                foreach ($list->items() as $t) {
+                    foreach ($t['history'] as $h) {
+                        $rows[] = [$t['serial'], $t['ticket_type']['name_en'], $t['status'], $t['seller'], $h['phone'], $h['device'], $h['at'], $t['phones'] > 1 ? 'yes' : 'no'];
+                    }
+                }
+            } while ($list->hasMorePages());
+            echo Csv::build(['serial', 'ticket_type', 'status', 'seller', 'phone', 'device_no', 'given_at', 'different_numbers'], $rows);
+        }, 'customer-numbers-'.$event->slug.'.csv', ['Content-Type' => 'text/csv; charset=utf-8', 'Cache-Control' => 'no-store']);
+    }
+
+    /** Full numbers: owner or admin only, with a recent password confirmation (same rule as the attendee export). */
+    private function fullPhones(Request $request, Event $event): bool
+    {
+        if (! $request->boolean('full_phones')) {
+            return false;
+        }
+        Gate::authorize('exportFullPhones', $event);
+        RequireRecentPassword::assertFresh($request);
+
+        return true;
+    }
+
     // ---- Orders, attendees, exports --------------------------------------------
 
     public function orders(Request $request, Event $event): JsonResponse
@@ -336,9 +391,9 @@ class OrganizerTicketController extends Controller
             ->selectRaw("DATE(CONVERT_TZ(sold_at, '+00:00', '{$tz}')) d, channel, COUNT(*) c, SUM(sale_amount_paisa) s")->groupBy('d', 'channel')->orderBy('d')->get();
         $byType = Ticket::query()->where('tickets.event_id', $event->id)->join('ticket_types', 'ticket_types.id', '=', 'tickets.ticket_type_id')
             ->selectRaw('ticket_types.name_en name, tickets.channel, tickets.status, COUNT(*) c')->groupBy('ticket_types.name_en', 'tickets.channel', 'tickets.status')->get();
-        $bySeller = Ticket::query()->where('tickets.event_id', $event->id)->where('channel', 'offline')->whereNotNull('sold_by_user_id')
+        $bySeller = Ticket::query()->where('tickets.event_id', $event->id)->where('channel', 'offline')->whereNotNull('sold_by_user_id')->whereIn('tickets.status', ['active', 'used'])
             ->join('users', 'users.id', '=', 'tickets.sold_by_user_id')
-            ->selectRaw('users.name, tickets.sale_method, COUNT(*) c, SUM(tickets.sale_amount_paisa) s')->groupBy('users.name', 'tickets.sale_method')->get();
+            ->selectRaw('users.name, tickets.sale_method, COUNT(*) c, SUM(tickets.sale_amount_paisa) s')->groupBy('users.id', 'users.name', 'tickets.sale_method')->get();
         $checkin = ScanLog::query()->where('event_id', $event->id)->where('kind', 'checkin')->selectRaw('result, COUNT(*) c')->groupBy('result')->pluck('c', 'result');
         $views = VerifyView::query()->whereIn('ticket_id', Ticket::query()->where('event_id', $event->id)->select('id'))->count();
         $analytics = EventAnalytics::query()->where('event_id', $event->id)->orderBy('date')->get(['date', 'views', 'checkout_starts', 'orders']);

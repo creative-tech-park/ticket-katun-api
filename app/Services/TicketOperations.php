@@ -9,8 +9,10 @@ use App\Jobs\RenderBatchPdf;
 use App\Models\Account;
 use App\Models\CheckinOverride;
 use App\Models\Event;
+use App\Models\OrganizationMember;
 use App\Models\Ticket;
 use App\Models\TicketBatch;
+use App\Models\TicketType;
 use App\Support\Audit;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +31,7 @@ final class TicketOperations
     ) {}
 
     /**
-     * Scope = { ticket_type_id?, batch_id?, serial_from?, serial_to? } on offline tickets of $event.
+     * Scope = { ticket_type_id?, batch_id?, serial_from?, serial_to?, seller_id? } on offline tickets of $event.
      */
     public function offlineScope(Event $event, array $scope): Builder
     {
@@ -47,29 +49,73 @@ final class TicketOperations
         return $q;
     }
 
+    /**
+     * The sales person of a bulk action (organization_members id). Tickets are given only to an active
+     * seller, owner or manager of this organizer; taking tickets back also works for one who has left.
+     */
+    private function bulkSeller(Event $event, array $scope, string $action): ?OrganizationMember
+    {
+        if (empty($scope['seller_id'])) {
+            return null;
+        }
+
+        return OrganizationMember::query()->withoutGlobalScopes()->with('user:id,name')->where('organization_id', $event->organization_id)
+            ->whereKey((int) $scope['seller_id'])->whereIn('role', ['seller', 'owner', 'manager'])
+            ->when($action === 'activate', fn ($q) => $q->where('is_active', true))->first()
+            ?? throw new ApiException('SELLER_NOT_FOUND', 'This sales person is not active in the team.', 422);
+    }
+
+    /** Activating with a seller sells the tickets as that seller; deactivating touches only that seller's tickets. */
+    private function bulkScope(Event $event, array $scope, string $action, ?OrganizationMember $seller): Builder
+    {
+        return $this->offlineScope($event, $scope)->when($seller && $action === 'deactivate', fn ($q) => $q->where('sold_by_user_id', $seller->user_id));
+    }
+
     public function previewBulk(Event $event, array $scope, string $action): array
     {
-        $q = $this->offlineScope($event, $scope);
+        $seller = $this->bulkSeller($event, $scope, $action);
+        $q = $this->bulkScope($event, $scope, $action, $seller);
         $byStatus = (clone $q)->selectRaw('status, COUNT(*) c')->groupBy('status')->pluck('c', 'status')->map(fn ($c) => (int) $c)->all();
         $affected = $action === 'activate' ? ($byStatus['inactive'] ?? 0) : ($byStatus['active'] ?? 0);
 
-        return ['action' => $action, 'by_status' => $byStatus, 'will_change' => $affected, 'skipped_used' => $byStatus['used'] ?? 0];
+        return ['action' => $action, 'by_status' => $byStatus, 'will_change' => $affected, 'skipped_used' => $byStatus['used'] ?? 0, 'seller' => $seller?->user?->name];
     }
 
     public function bulk(Event $event, array $scope, string $action, Account $by): array
     {
-        $q = $this->offlineScope($event, $scope);
+        $seller = $this->bulkSeller($event, $scope, $action);
+        $q = $this->bulkScope($event, $scope, $action, $seller);
         $preview = $this->previewBulk($event, $scope, $action);
-        $changed = DB::transaction(function () use ($q, $action, $by) {
+        $changed = DB::transaction(function () use ($q, $action, $by, $event, $seller) {
+            if ($action === 'activate' && $seller) {
+                // The same as this seller selling each ticket in the app, only without a customer number.
+                return $event->ticketTypes()->get()->sum(function (TicketType $type) use ($q, $by, $event, $seller) {
+                    $free = $event->isInvitation($type->id);
+
+                    return $this->machine->transitionMany((clone $q)->where('ticket_type_id', $type->id), [TicketStatus::Inactive], TicketStatus::Active, [
+                        'activated_at' => now(), 'activated_by' => $by->id, 'sold_at' => now(), 'sold_by_user_id' => $seller->user_id,
+                        'sale_method' => $free ? 'other' : 'cash', 'sale_amount_paisa' => $free ? 0 : (int) $type->price_paisa,
+                        'payment_status' => $free ? 'complimentary' : 'paid',
+                        // A new sale: the number of an earlier, taken back sale must not stay on the ticket.
+                        'holder_phone' => null, 'holder_phone_hash' => null, 'holder_phone_masked' => null,
+                    ]);
+                });
+            }
             if ($action === 'activate') {
                 // Organizer-side activation: no seller, no buyer data.
                 return $this->machine->transitionMany($q, [TicketStatus::Inactive], TicketStatus::Active, ['activated_at' => now(), 'activated_by' => $by->id]);
             }
 
             // Deactivation never touches used tickets (state machine also forbids used → inactive).
-            return $this->machine->transitionMany($q, [TicketStatus::Active], TicketStatus::Inactive, ['activated_at' => null, 'activated_by' => null]);
+            $n = $this->machine->transitionMany($q, [TicketStatus::Active], TicketStatus::Inactive, ['activated_at' => null, 'activated_by' => null]);
+            // A ticket given to a seller in bulk goes back to nobody. One sold to a known customer keeps its
+            // details, so a deactivation by mistake can be undone.
+            (clone $q)->where('status', TicketStatus::Inactive->value)->whereNotNull('sold_by_user_id')->whereNull('holder_phone_hash')
+                ->update(['sold_by_user_id' => null, 'sold_at' => null, 'sale_method' => null, 'sale_amount_paisa' => null, 'payment_status' => null]);
+
+            return $n;
         });
-        Audit::record('tickets.bulk_'.$action, $event, null, ['scope' => $scope, 'changed' => $changed, 'skipped_used' => $preview['skipped_used']], $event->organization_id);
+        Audit::record('tickets.bulk_'.$action, $event, null, ['scope' => $scope, 'seller' => $preview['seller'], 'changed' => $changed, 'skipped_used' => $preview['skipped_used']], $event->organization_id);
 
         return ['changed' => $changed, 'skipped_used' => $preview['skipped_used']];
     }

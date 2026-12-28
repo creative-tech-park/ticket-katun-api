@@ -89,6 +89,12 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        // Phone networks in Bangladesh put many guests behind one IP, so not too tight.
+        RateLimiter::for('ticket-phone', fn (Request $r) => [
+            Limit::perMinute(30)->by('tp-ip:'.$r->ip())->response($json()),
+            Limit::perDay(200)->by('tp-t:'.hash('sha256', (string) $r->route('token')))->response($json()),
+        ]);
+
         RateLimiter::for('checkout-reserve', function (Request $r) use ($json) {
             $limits = [Limit::perMinute(10)->by('cr-ip:'.$r->ip())->response($json())];
             $hash = Phone::isValid($r->input('buyer.phone')) ? Phone::hash($r->input('buyer.phone')) : null;

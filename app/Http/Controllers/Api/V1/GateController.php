@@ -65,12 +65,23 @@ class GateController extends Controller
         ));
     }
 
-    /** Staff typed the 5 hidden phone digits the guest told them: does it match the ticket? */
+    /** Staff typed the phone number the guest told them (or only its 5 hidden digits): does it match the ticket? */
     public function phoneCheck(Request $request): JsonResponse
     {
-        $data = $request->validate(['phone_check' => ['required', 'string', 'max:1000'], 'digits' => ['required', 'digits:5']]);
+        $data = $request->validate([
+            'phone_check' => ['required', 'string', 'max:1000'],
+            'phone' => ['required_without:digits', 'nullable', 'string', 'max:20'], 'digits' => ['required_without:phone', 'nullable', 'digits:5'],
+        ]);
 
-        return response()->json(['match' => $this->checkin->checkHiddenDigits($request->user(), $request->attributes->get('device'), $data['phone_check'], $data['digits'])]);
+        return response()->json($this->checkin->checkPhone($request->user(), $request->attributes->get('device'), $data['phone_check'], $data['phone'] ?? null, $data['digits'] ?? null));
+    }
+
+    /** Staff add the customer's number to a printed ticket that was activated without one. */
+    public function addCustomer(Request $request): JsonResponse
+    {
+        $data = $request->validate(['phone_check' => ['required', 'string', 'max:1000'], 'phone' => ['required', 'string', 'max:20']]);
+
+        return response()->json($this->checkin->addCustomer($request->user(), $request->attributes->get('device'), $data['phone_check'], $data['phone']));
     }
 
     public function approve(GateApproveRequest $request): JsonResponse

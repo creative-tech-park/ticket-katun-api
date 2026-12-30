@@ -36,6 +36,7 @@ use App\Support\EventSettings;
 use App\Support\Money;
 use App\Support\OrderCode;
 use App\Support\Phone;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -143,7 +144,7 @@ class OrganizerTicketController extends Controller
             ->when($request->input('status'), fn ($w, $s) => $w->where('status', $s))
             ->when($request->input('channel'), fn ($w, $s) => $w->where('channel', $s))
             ->when($request->input('ticket_type_id'), fn ($w, $s) => $w->where('ticket_type_id', $s))
-            ->when($request->input('phone_last4'), fn ($w, $s) => $w->where('holder_phone_masked', 'like', '%'.$s))
+            ->when($request->input('phone_last4'), fn ($w, $s) => $w->whereIn('id', $this->endingWith(Ticket::query()->where('event_id', $event->id), 'holder_phone', $s)))
             ->when($request->input('phone'), fn ($w, $p) => $w->where('holder_phone_hash', Phone::hash($p) ?? 'none'))
             ->when($request->input('order_code'), fn ($w, $c) => $w->whereHas('order', fn ($o) => $o->where('code', OrderCode::normalize($c))));
         $page = $q->orderBy('serial')->paginate(50);
@@ -158,6 +159,21 @@ class OrganizerTicketController extends Controller
             ]),
             'meta' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()],
         ]);
+    }
+
+    /**
+     * Ids whose phone ends with these 4 digits. The stored mask (017*****678) holds only the last 3, so
+     * it narrows the list and the encrypted number decides.
+     *
+     * @template T of Ticket|Order
+     *
+     * @param  Builder<T>  $q
+     * @return array<int, string>
+     */
+    private function endingWith(Builder $q, string $column, string $last4): array
+    {
+        return $q->where($column.'_masked', 'like', '%'.substr($last4, -3))->get(['id', $column])
+            ->filter(fn (Ticket|Order $row) => str_ends_with((string) Phone::local($row->getAttribute($column)), $last4))->pluck('id')->all();
     }
 
     public function show(Event $event, string $ticketId): JsonResponse
@@ -339,7 +355,7 @@ class OrganizerTicketController extends Controller
         $page = Order::query()->where('event_id', $event->id)
             ->when($request->input('status'), fn ($q, $s) => $q->where('status', $s))
             ->when($request->input('code'), fn ($q, $c) => $q->where('code', OrderCode::normalize($c)))
-            ->when($request->input('phone_last4'), fn ($q, $s) => $q->where('buyer_phone_masked', 'like', '%'.$s))
+            ->when($request->input('phone_last4'), fn ($q, $s) => $q->whereIn('id', $this->endingWith(Order::query()->where('event_id', $event->id), 'buyer_phone', $s)))
             ->withCount('tickets')->latest()->paginate(50);
 
         return response()->json([

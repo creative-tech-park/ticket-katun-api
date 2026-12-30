@@ -33,6 +33,7 @@ use Illuminate\Support\Carbon;
  * @property ?Carbon $activated_at
  * @property ?Carbon $used_at
  * @property ?int $used_gate_id
+ * @property ?string $used_device_id
  * @property ?Carbon $voided_at
  * @property ?int $batch_id
  * @property ?Carbon $reserved_until
@@ -103,6 +104,12 @@ class Ticket extends Model
     public function usedGate(): BelongsTo
     {
         return $this->belongsTo(Gate::class, 'used_gate_id');
+    }
+
+    /** @return BelongsTo<ScannerDevice, $this> */
+    public function usedDevice(): BelongsTo
+    {
+        return $this->belongsTo(ScannerDevice::class, 'used_device_id');
     }
 
     /** @return BelongsTo<TicketBatch, $this> */

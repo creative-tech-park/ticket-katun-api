@@ -313,6 +313,12 @@ it('finds my tickets by order code + last 4 phone digits', function () {
     $this->postJson('/api/v1/checkout/my-tickets/lookup', ['order_code' => $r->json('data.code'), 'phone_last4' => '0000'])->assertStatus(404);
     $this->postJson('/api/v1/checkout/my-tickets/lookup', ['order_code' => strtolower($r->json('data.code')), 'phone_last4' => '5678'])
         ->assertOk()->assertJsonPath('data.access_token', OrderAccess::token(Order::query()->first()));
+
+    // The organizer finds the same order by those digits.
+    $event = Order::query()->first()->event;
+    $url = "/api/v1/organizer/events/{$event->id}/orders?phone_last4=";
+    $this->panel($this->admin(), $event->organization_id)->getJson($url.'5678')->assertOk()->assertJsonPath('meta.total', 1);
+    $this->getJson($url.'0678')->assertJsonPath('meta.total', 0);
 });
 
 it('serves buyer PDFs only through valid, unexpired signed URLs', function () {

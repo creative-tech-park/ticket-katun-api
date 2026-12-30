@@ -139,6 +139,7 @@ Route::prefix('v1')->group(function () {
         Route::post('manual', [GateC::class, 'scan'])->middleware(['device:scan:check', 'throttle:gate-manual']);
         Route::post('approve', [GateC::class, 'approve'])->middleware(['device:scan:approve', 'throttle:gate-scan']);
         Route::post('phone-check', [GateC::class, 'phoneCheck'])->middleware(['device:scan:check', 'throttle:gate-scan']);
+        Route::post('customer', [GateC::class, 'addCustomer'])->middleware(['device:scan:check', 'throttle:gate-scan']);
         Route::get('stats/{event}', [GateC::class, 'stats'])->middleware('device:scan:check');
     });
     Route::prefix('seller')->middleware(['auth:sanctum', 'account:user', 'no-store', 'device:sell:activate'])->group(function () {

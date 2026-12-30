@@ -21,7 +21,7 @@ final class TicketPresenter
     /** What gate staff and sellers see. Masked phone only, never the full number. */
     public function forStaff(Ticket $ticket): array
     {
-        $ticket->loadMissing(['ticketType', 'usedGate', 'seller', 'event']);
+        $ticket->loadMissing(['ticketType', 'usedGate', 'usedDevice', 'seller', 'event']);
 
         return [
             'id' => $ticket->id,
@@ -34,9 +34,12 @@ final class TicketPresenter
             'holder_name' => $ticket->holder_name,
             'holder_phone_masked' => $ticket->holder_phone_masked,
             // Gate staff see the seller's phone, to call them if something looks wrong.
-            'sold_via' => $this->soldVia($ticket, includePhone: true),
+            'sold_via' => $this->soldVia($ticket, includePhone: true)
+                ?? ($ticket->status === TicketStatus::Used && $ticket->channel === TicketChannel::Offline ? ['type' => 'organizer'] : null),
+            'activated_at' => ($ticket->sold_at ?? $ticket->activated_at)?->toIso8601String(),
             'used_at' => $ticket->used_at?->toIso8601String(),
             'used_gate' => $ticket->usedGate?->name,
+            'used_device' => $ticket->usedDevice?->device_name,
         ];
     }
 

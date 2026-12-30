@@ -9,6 +9,7 @@ use App\Models\Event;
 use App\Models\OrganizationMember;
 use App\Models\Ticket;
 use App\Models\TicketLead;
+use App\Support\Audit;
 use App\Support\Pepper;
 use App\Support\Phone;
 use Illuminate\Http\Request;
@@ -19,8 +20,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * Customer numbers for printed tickets activated without one (bulk activation, or a seller who used
  * their own number). The ticket page asks once per device. The number is a contact for the organizer
- * and nothing else: it never becomes the ticket's holder, so somebody with a photo of the QR cannot
- * lock the real guest out, and the gate, the QR and the ticket's status do not depend on it.
+ * and nothing else: it does not become the ticket's holder by itself, so somebody with a photo of the
+ * QR cannot lock the real guest out, and entry, the QR and the ticket's status do not depend on it.
+ * Gate staff see these numbers masked. One becomes the holder only when the guest at the gate says it
+ * in full and is let in, or when gate staff type a number themselves.
  */
 final class TicketLeads
 {
@@ -32,7 +35,13 @@ final class TicketLeads
     /** An active printed ticket with no number, or only the seller's own number. */
     public function missesCustomer(Ticket $ticket): bool
     {
-        if ($ticket->channel !== TicketChannel::Offline || $ticket->status !== TicketStatus::Active) {
+        return $ticket->status === TicketStatus::Active && $this->customerUnknown($ticket);
+    }
+
+    /** The same whatever the ticket's status: the gate also needs it for a ticket that already entered. */
+    public function customerUnknown(Ticket $ticket): bool
+    {
+        if ($ticket->channel !== TicketChannel::Offline) {
             return false;
         }
         if (! $ticket->holder_phone_hash) {
@@ -73,6 +82,34 @@ final class TicketLeads
                 'context' => ['phone' => encrypt($phone, false), 'masked' => Phone::mask($phone), 'device' => $device, 'ip' => Pepper::hash('ip:'.$ip)],
             ]);
         });
+    }
+
+    /** @return Collection<int, TicketLead> one per different number, oldest first, so later visitors cannot push the first ones out */
+    public function numbers(Ticket $ticket): Collection
+    {
+        return $this->of($ticket)->unique('message')->values();
+    }
+
+    /**
+     * Gate staff write the customer's number on a ticket that has none. Only the customer fields change,
+     * and only while they are still what the caller saw: a number saved meanwhile is never overwritten.
+     */
+    public function assign(Ticket $ticket, string $phone, string $source): bool
+    {
+        if (! $this->customerUnknown($ticket)) {
+            return false;
+        }
+        $saved = Ticket::query()->withoutGlobalScopes()->whereKey($ticket->id)
+            ->whereIn('status', [TicketStatus::Active->value, TicketStatus::Used->value])
+            ->when($ticket->holder_phone_hash, fn ($q, $h) => $q->where('holder_phone_hash', $h), fn ($q) => $q->whereNull('holder_phone_hash'))
+            ->update(['holder_phone' => encrypt($phone, false), 'holder_phone_hash' => Phone::hash($phone), 'holder_phone_masked' => Phone::mask($phone)]) === 1;
+        if ($saved) {
+            Audit::record('gate.customer_added', $ticket, ['holder_phone_masked' => $ticket->holder_phone_masked],
+                ['by' => Phone::mask($phone), 'serial' => $ticket->serial, 'source' => $source], $ticket->event->organization_id, 'gate_staff');
+            $ticket->refresh();
+        }
+
+        return $saved;
     }
 
     /** The website server sends its random per-browser cookie; only a hash of it is kept. */
